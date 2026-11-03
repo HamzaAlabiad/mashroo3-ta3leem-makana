@@ -44,3 +44,25 @@ The core libraries are:
 - **scikit-learn:** splitting, preprocessing, machine learning, and evaluation.
 
 Each team member creates their own `.venv`. This folder is ignored by Git and should not be uploaded or included in the submission ZIP.
+
+## Dataset
+
+The original **City Hotel (H2)** dataset is included at `data/H2.csv`.
+
+- **Bookings:** 79,330
+- **Original columns:** 31
+- **Arrival coverage:** 1 July 2015 to 31 August 2017
+
+### Load and verify
+
+After setting up the Python environment, run this command from the repository folder:
+
+```powershell
+.\.venv\Scripts\python.exe src/data/load_data.py
+```
+
+The loader checks the dataset dimensions, original column names, and arrival-date coverage. It trims surrounding whitespace and parses numeric/date values in memory.
+
+`Children` values recorded as `NA` become missing values. `Agent` and `Company` remain categorical identifiers, with `NULL` preserved as a not-applicable category.
+
+The loader does not modify the original CSV, fill missing values with estimates, encode categories, or scale features.
