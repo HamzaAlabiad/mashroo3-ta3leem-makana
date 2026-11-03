@@ -9,15 +9,13 @@ A machine learning project using the **City Hotel (H2)** booking dataset for:
 
 ## Team
 
-| Member | Milestone 1 responsibility |
-|---|---|
-| Hamza Alabiad | Project setup, data verification, EDA, and preprocessing |
-| Ahmed Medhat | Project setup, data verification, EDA, and preprocessing |
-| Nada Morgan | Regression |
-| Abdullah Youssef | Classification |
-| Youssef Khaled | Clustering |
-
-Each member documents their work for integration into the team’s progress report.
+| Member | GitHub account | Milestone 1 responsibility |
+|---|---|---|
+| Hamza Alabiad | [HamzaAlabiad](https://github.com/HamzaAlabiad) | Project and environment setup, H2 loading and verification, reproducible data splitting, EDA, and documentation of this work. |
+| Ahmed Medhat | [ahmed-2114](https://github.com/ahmed-2114) | Task-specific prediction/analysis points, feature decisions and leakage audit, reusable preprocessing, and documentation of this work. |
+| Nada Morgan | [nada-morgan7](https://github.com/nada-morgan7) | Regression baseline, evaluation, interpretation, and documentation. |
+| Abdullah Youssef | [Abdullah-Youssef12](https://github.com/Abdullah-Youssef12) | Classification baseline, evaluation, interpretation, and documentation. |
+| Youssef Khaled | [yousef604](https://github.com/yousef604) | Clustering baseline, evaluation, interpretation, and documentation. |
 
 ## Current Status
 
