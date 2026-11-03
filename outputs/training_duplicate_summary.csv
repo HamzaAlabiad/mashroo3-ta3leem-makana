@@ -1,0 +1,5 @@
+Measure,Count
+Training bookings,55299
+Distinct source rows,37398
+Repeated rows beyond the first occurrence,17901
+Bookings in groups with repeated rows,21999

@@ -21,7 +21,9 @@ Each member documents their work for integration into the team’s progress repo
 
 ## Current Status
 
-Initial project setup for Milestone 1. Environment setup and run instructions will be added as implementation progresses.
+Tam el: Environment setup, H2 loading and verification, reproducible data splitting, and training-data EDA are implemented. \
+\
+Yatem el: Shared preprocessing and the three baseline experiments.
 
 ## Environment Setup (Windows)
 
@@ -92,3 +94,49 @@ Membership is saved in `data/split_membership.csv`:
 - `RowId`: the booking’s zero-based position in the original dataset.
 - `DuplicateGroup`: the identical-row group identifier.
 - `Split`: `train`, `validation`, or `test`.
+
+## Exploratory Data Analysis (EDA)
+
+EDA is implemented in `src/data/eda.py`. It uses the **55,299 training bookings** selected through `data/split_membership.csv`. Validation and final test records are excluded from the exploratory summaries and plots.
+
+### Run EDA
+
+After setting up the environment and generating the split membership as described above, run from the repository folder:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.data.eda
+```
+
+The command generates seven CSV tables and six PNG figures in `outputs/`. Running it again regenerates these analysis outputs.
+
+### Summary tables
+
+| File | Contents |
+|---|---|
+| `training_data_summary.csv` | Types, missing-value counts and percentages, cardinality, and literal `NULL` counts for all 31 columns. |
+| `training_numeric_summary.csv` | Minimum, Q1, median, mean, Q3, and maximum for numerically stored columns. |
+| `training_quality_checks.csv` | Counts of zero ADR, zero total guests, zero total nights, and unknown total guests. |
+| `training_duplicate_summary.csv` | Distinct-row and repeated-record counts. |
+| `training_category_frequencies.csv` | Category counts and percentages for text columns and the two binary fields. |
+| `training_extreme_records.csv` | Three largest training records for each of ADR, LeadTime, and Babies, with source row IDs and booking context. |
+| `training_lead_time_relationships.csv` | Booking counts, median ADR, and cancellation percentages across four LeadTime bands. |
+
+### Figures
+
+- `training_adr_histogram.png`: full-range ADR distribution and a display-only zoom through the training 99th percentile.
+- `training_leadtime_histogram.png`: LeadTime distribution.
+- `training_meal_categories.png`: Meal frequencies.
+- `training_market_segment_categories.png`: MarketSegment frequencies.
+- `training_customer_type_categories.png`: CustomerType frequencies.
+- `training_lead_time_relationships.png`: median ADR and cancellation percentage by LeadTime band.
+
+### Main findings
+
+- Training data contains two recognized missing `Children` values and 21 literal `NULL` entries in `Country`. The Country entries require an explicit interpretation and handling decision.
+- `Agent` and `Company` retain literal `NULL` as the documented not-applicable category.
+- There are 37,398 distinct training rows and 17,901 additional matching records. All bookings are retained, with identical-row groups kept within one partition.
+- Unusual records include ADR of 5,400 and Babies values of 10 and 9. These are flagged for review without automatic removal or replacement.
+- Cancellation class balance is 58.47% not canceled and 41.53% canceled.
+- Cancellation percentages increase across the selected LeadTime bands, from 22.08% for 0–30 days to 64.16% for 181+ days. This is a descriptive association, not a causal conclusion.
+
+EDA preserves the original dataset and saved split membership. The ADR zoom and LeadTime bands are presentation choices; they do not change the model inputs. Missing-value handling, encoding, scaling, and task-specific feature decisions belong to the subsequent preprocessing work.

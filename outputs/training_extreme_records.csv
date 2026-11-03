@@ -1,0 +1,10 @@
+CheckedColumn,RowId,ADR,LeadTime,Adults,Children,Babies,StaysInWeekendNights,StaysInWeekNights
+ADR,8455,5400.0,35,2,0,0,0,1
+ADR,71343,510.0,0,1,0,0,0,1
+ADR,63852,451.5,81,2,2,0,1,1
+LeadTime,25171,59.0,629,1,0,0,0,1
+LeadTime,25175,59.0,629,1,0,0,0,1
+LeadTime,25177,62.0,629,2,0,0,0,2
+Babies,6559,84.45,37,2,0,10,0,2
+Babies,38596,95.0,11,1,0,9,2,1
+Babies,44369,227.0,1,2,1,2,0,1
