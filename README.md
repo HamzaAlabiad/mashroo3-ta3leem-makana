@@ -66,3 +66,29 @@ The loader checks the dataset dimensions, original column names, and arrival-dat
 `Children` values recorded as `NA` become missing values. `Agent` and `Company` remain categorical identifiers, with `NULL` preserved as a not-applicable category.
 
 The loader does not modify the original CSV, fill missing values with estimates, encode categories, or scale features.
+
+## Data Split Strategy
+
+Regression and classification share a reproducible training/validation/test assignment.
+
+Identical rows are grouped using all 31 loaded columns. All bookings are retained, and each group stays entirely within one partition.
+
+Two-stage `GroupShuffleSplit` uses a fixed random seed of **42**. The target proportions are **70% training, 15% validation, and 15% test by groups**. Different group sizes produce these actual booking proportions:
+
+| Partition  | Bookings |  Share |
+| ---------- | -------: | -----: |
+| Training   |   55,299 | 69.71% |
+| Validation |   11,966 | 15.08% |
+| Final test |   12,065 | 15.21% |
+
+Run from the repository folder:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.data.split_data
+```
+
+Membership is saved in `data/split_membership.csv`:
+
+- `RowId`: the booking’s zero-based position in the original dataset.
+- `DuplicateGroup`: the identical-row group identifier.
+- `Split`: `train`, `validation`, or `test`.
