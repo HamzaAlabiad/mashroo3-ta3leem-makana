@@ -2,26 +2,22 @@
 
 ## Encoding
 
-We use one-hot encoding for the categorical columns selected in `features.py`. The functions in `src/preprocessing/encoding.py` create a new categorical transformer for each task, which has not yet learned categories from data. Importing the module does not read data or learn categories.
+We apply the category replacements before encoding. OLS drops one category per field as a reference. Logistic regression keeps all categories for a regularized baseline. K-Means keeps them all so distinct known categories within a field have equal distances. All three use one-hot encoding.
 
-For OLS, we drop the first category column as a reference to avoid the redundancy of keeping every category indicator alongside an intercept. For logistic regression, we keep every category column for an intended regularized baseline. The classification owner still needs to confirm regularization in the model settings; this choice is not universally best for every logistic model.
+Unseen categories become zeros. For OLS, that looks like the reference category; for K-Means, it changes distances relative to known categories. We accept these limitations for the baseline.
 
-K-Means keeps every category column so that distinct known categories within a field have equal distances. This does not guarantee equal weighting between categorical and numerical fields.
+## Numerical inputs
 
-An unfamiliar category becomes all zeros for that field rather than stopping prediction. In the OLS representation, that is indistinguishable from the reference category. For K-Means, an all-zero block does not preserve the distances between known categories. These are baseline limitations. Missing-value labels such as Unknown and Not applicable follow the separate data policies and must be applied before encoding.
+OLS keeps the original units. Logistic regression and K-Means use StandardScaler on numerical inputs only. We don't scale ADR or one-hot columns. Standardization doesn't remove outliers or guarantee equal importance between numerical and categorical fields.
 
-These transformers select categorical columns only; `remainder="drop"` leaves out everything else. Their output is a numerical array or sparse matrix, not a full model-input table. The complete preprocessor must combine it with prepared numerical inputs after applying the agreed handling and eligibility rules.
+The numerical code follows the [missing-value rules](data-quality-decisions.md). Entirely missing training Children is rejected because no median can be learned; later missing Children uses the fitted median. Other missing numerical inputs, nonnumeric values and infinities are rejected.
 
-Supervised categories must be learned from training data only, including within each training fold when cross-validating. Validation and prediction reuse the fitted transformer. Clustering fitting uses its eligible analysis records separately. Assembly must preserve column names for selection and consistent value types within each categorical column.
+Supervised medians, scales and categories are learned from training data only, including within cross-validation folds. Validation and prediction reuse them. K-Means uses eligible analysis records, with eligibility checked before numerical preparation.
 
-[OneHotEncoder settings](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html)
+Settings: [OneHotEncoder](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html), [StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html).
 
-## Checkpoint status
+## Current status
 
-- Encoding constructors and column selection: written and statically reviewed by Atlas and Nyx; Hera reviewed the wording. No blocking code defect was found by that review.
-- Model-owner confirmation: regularization for the intended logistic baseline remains to be confirmed when setting up that model.
-- Runtime verification (4 November 2026): passed. Checks fitted the supervised categorical transformers on 55,299 training bookings and transformed 11,966 validation bookings without refitting. The clustering transformer was checked on 54,985 eligible training bookings and an eligible validation subset, not the full final clustering analysis population.
-- Checked: fresh unfitted objects, expected columns and output widths, finite values, row order, unfamiliar categories, unchanged learned categories during validation and in-memory save/load. The categorical output widths were 575 for OLS, 585 for classification and 11 for clustering.
-- OLS validation produced the documented warning for previously unseen Country, Agent and Company categories; those blocks became zeros and transformation succeeded.
-- Data and environment checks: pinned dependency versions matched, saved split membership and duplicate grouping passed checks, and raw CSV/split-file hashes were unchanged. No final-test fitting/evaluation, model training or saved model artifacts were involved.
-- Full preprocessing checkpoint: incomplete. Production policy application, numerical preparation/scaling, combination of both branches and integrated checks are still required. The runtime checks exercised policies in temporary in-memory examples; they did not create a reusable cleaning implementation.
+- **Done:** feature/policy configuration and numerical/categorical components checked. Runtime checks passed, including their combination in memory and save/load. No final-test fitting or evaluation.
+- **Still needed:** reusable policy application, eligibility reporting, final assembly and teammate handoff.
+- **Confirm with classification owner:** regularization in the logistic model settings.
