@@ -26,7 +26,8 @@ OLS and K-Means can be sensitive to extremes. Any later handling comparison must
 ## Checkpoint status
 
 - Policy decisions and configuration: complete for the Milestone 1 baseline.
-- Checked: configuration and documentation were reviewed as text, and the known flagged RowIds were compared with Hamza's saved training EDA. No Python code or tests were run.
-- Next checkpoint: apply these rules in reusable preprocessing and check the resulting rows and outputs. These policies have not yet been applied or tested.
+- Runtime checks (4 November 2026): configuration imported successfully; known flagged RowIds belonged to training data and matched the raw values. Temporary in-memory checks verified category replacements, preservation of supervised rows and Children median replacement learned from training and reused without refitting.
+- Clustering-rule examples rejected zero totals and missing component counts before imputation. Applying the rule in the check selected 54,985 training bookings; this is a training-only check, not a final full-dataset exclusion report.
+- Next checkpoint: implement reusable policy application and verify it inside the complete preprocessor. The checks demonstrated the declared rules separately; they did not supply a production cleaning/filtering module.
 
 The raw CSV and saved split membership remain unchanged.
