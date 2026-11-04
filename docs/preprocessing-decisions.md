@@ -18,6 +18,6 @@ Settings: [OneHotEncoder](https://scikit-learn.org/stable/modules/generated/skle
 
 ## Current status
 
-- **Done:** feature/policy configuration and numerical/categorical components checked. Runtime checks passed, including their combination in memory and save/load. No final-test fitting or evaluation.
-- **Still needed:** reusable policy application, eligibility reporting, final assembly and teammate handoff.
+- **Implemented and checked:** policy application, eligibility audits, saved-split loaders and complete numerical/categorical pipelines. Runtime checks include real data and fitted save/load. No models were trained or final-test fitting/evaluation performed.
+- **Handoff:** usage is in [preprocessing-handoff.md](preprocessing-handoff.md). Atlas and Nyx reviewed the integration and found no blocking defect; the project runtime suite passed 14 tests. Model owners still connect their models.
 - **Confirm with classification owner:** regularization in the logistic model settings.
