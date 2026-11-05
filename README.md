@@ -139,8 +139,15 @@ The command generates seven CSV tables and six PNG figures in `outputs/`. Runnin
 
 EDA preserves the original dataset and saved split membership. The ADR zoom and LeadTime bands are presentation choices; they do not change the model inputs. Missing-value handling, encoding, scaling, and task-specific feature decisions belong to the subsequent preprocessing work.
 
-## Regression Baseline
+## Classification Baseline
 
-The Milestone 1 ADR regression baseline is implemented with scikit-learn's Ordinary Least Squares `LinearRegression`, selected as a clear, untuned reference for later model comparisons. It uses `load_supervised_data("regression")` and places the returned preprocessing pipeline before the estimator, so the existing category rules, `Children` imputation, and one-hot encoding are learned from the 55,299 training bookings and then reused unchanged for the 11,966 validation bookings. The final test partition was not used.
+Untuned Logistic Regression predicts `IsCanceled` using the shared preprocessing.
+Validation accuracy: 81.42%; F1: 76.81%; ROC-AUC: 0.8937.
+The final test set remains unevaluated.
 
-The baseline achieved validation MAE of **15.94**, RMSE of **23.55**, and R² of **0.6463**. It reduced MAE by 45.17% relative to the median dummy and RMSE by 40.54% relative to the mean dummy, showing useful predictive value despite weaker behavior for zero-night, zero-ADR, and unusually high-ADR bookings; the retained ADR 5,400 training record also makes squared-error training metrics unusually sensitive. Milestone 2 will compare Ridge, Random Forest, and HistGradientBoosting baselines, tune their hyperparameters with group-aware validation, and reserve the final test set for the selected model.
+
+
+
+
+
+
