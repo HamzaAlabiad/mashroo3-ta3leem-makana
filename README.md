@@ -138,3 +138,16 @@ The command generates seven CSV tables and six PNG figures in `outputs/`. Runnin
 - Cancellation percentages increase across the selected LeadTime bands, from 22.08% for 0–30 days to 64.16% for 181+ days. This is a descriptive association, not a causal conclusion.
 
 EDA preserves the original dataset and saved split membership. The ADR zoom and LeadTime bands are presentation choices; they do not change the model inputs. Missing-value handling, encoding, scaling, and task-specific feature decisions belong to the subsequent preprocessing work.
+
+## Classification Baseline
+
+Untuned Logistic Regression predicts `IsCanceled` using the shared preprocessing.
+Validation accuracy: 81.42%; F1: 76.81%; ROC-AUC: 0.8937.
+The final test set remains unevaluated.
+
+
+
+
+
+
+
