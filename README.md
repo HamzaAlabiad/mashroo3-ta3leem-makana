@@ -19,9 +19,9 @@ A machine learning project using the **City Hotel (H2)** booking dataset for:
 
 ## Current Status
 
-Tam el: Environment setup, H2 loading and verification, reproducible data splitting, and training-data EDA are implemented. \
+Tam el: Environment setup, H2 loading and verification, reproducible data splitting, training-data EDA, shared preprocessing, and the ADR regression baseline are implemented. \
 \
-Yatem el: Shared preprocessing and the three baseline experiments.
+Yatem el: Classification and clustering baseline experiments.
 
 ## Environment Setup (Windows)
 

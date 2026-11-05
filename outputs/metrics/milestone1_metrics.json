@@ -1,0 +1,363 @@
+{
+  "artifact": {
+    "example_input": "outputs\\artifacts\\inference_example.json",
+    "example_prediction": 117.2547104676227,
+    "maximum_reload_prediction_difference": 0.0,
+    "path": "outputs\\artifacts\\milestone1_ols_pipeline.joblib",
+    "sha256": "47e3e24c97087a398ee81ada498e2abdb06ede91b102aceb1dd2265df9c57353"
+  },
+  "experiment": {
+    "created_utc": "2026-11-05T12:20:02.186561+00:00",
+    "elapsed_seconds": 8.567258700029925,
+    "final_test_evaluated": false,
+    "model_label": "Milestone 1 OLS baseline",
+    "prediction_point": "Recorded pre-arrival booking snapshot (relative to day before arrival)",
+    "target_interpretation": "Recorded H2 booking-level ADR; not realized revenue for canceled bookings."
+  },
+  "fit_seconds": {
+    "dummy_mean": 0.22124449990224093,
+    "dummy_median": 0.25650150002911687,
+    "ols": 0.8132314999820665
+  },
+  "generalization": {
+    "mae_validation_minus_train": 0.45125991857815784,
+    "r2_train_minus_validation": -0.14262351355051395,
+    "rmse_validation_minus_train": -8.319624178526073,
+    "validation_mae_improvement_over_median_dummy_percent": 45.16947755881067,
+    "validation_rmse_improvement_over_mean_dummy_percent": 40.539310522742525
+  },
+  "metrics": {
+    "dummy_mean": {
+      "train": {
+        "mae": 29.632104549640815,
+        "mse": 2046.5706641752818,
+        "r2": 0.0,
+        "rmse": 45.239039160610844
+      },
+      "validation": {
+        "mae": 29.40200096094072,
+        "mse": 1568.721878196691,
+        "r2": -0.0003389043394341762,
+        "rmse": 39.607093786299075
+      }
+    },
+    "dummy_median": {
+      "train": {
+        "mae": 29.22390205971175,
+        "mse": 2074.4713309535437,
+        "r2": -0.013632887086019618,
+        "rmse": 45.546364629392144
+      },
+      "validation": {
+        "mae": 29.072121845228146,
+        "mse": 1604.3240437155273,
+        "r2": -0.023041610116804945,
+        "rmse": 40.054014077437074
+      }
+    },
+    "ols": {
+      "train": {
+        "mae": 15.489136373899566,
+        "mse": 1015.714442965915,
+        "r2": 0.503699305015093,
+        "rmse": 31.870275225763507
+      },
+      "validation": {
+        "mae": 15.940396292477724,
+        "mse": 554.6331647487456,
+        "r2": 0.6463228185656069,
+        "rmse": 23.550651047237434
+      }
+    }
+  },
+  "metrics_table": [
+    {
+      "mae": 29.632104549640815,
+      "model": "dummy_mean",
+      "mse": 2046.5706641752818,
+      "partition": "train",
+      "r2": 0.0,
+      "rmse": 45.239039160610844
+    },
+    {
+      "mae": 29.40200096094072,
+      "model": "dummy_mean",
+      "mse": 1568.721878196691,
+      "partition": "validation",
+      "r2": -0.0003389043394341762,
+      "rmse": 39.607093786299075
+    },
+    {
+      "mae": 29.22390205971175,
+      "model": "dummy_median",
+      "mse": 2074.4713309535437,
+      "partition": "train",
+      "r2": -0.013632887086019618,
+      "rmse": 45.546364629392144
+    },
+    {
+      "mae": 29.072121845228146,
+      "model": "dummy_median",
+      "mse": 1604.3240437155273,
+      "partition": "validation",
+      "r2": -0.023041610116804945,
+      "rmse": 40.054014077437074
+    },
+    {
+      "mae": 15.489136373899566,
+      "model": "ols",
+      "mse": 1015.714442965915,
+      "partition": "train",
+      "r2": 0.503699305015093,
+      "rmse": 31.870275225763507
+    },
+    {
+      "mae": 15.940396292477724,
+      "model": "ols",
+      "mse": 554.6331647487456,
+      "partition": "validation",
+      "r2": 0.6463228185656069,
+      "rmse": 23.550651047237434
+    }
+  ],
+  "performance_objectives": {
+    "ols_mae_below_median_dummy": {
+      "comparator": 29.072121845228146,
+      "met": true,
+      "ols": 15.940396292477724
+    },
+    "ols_positive_r2": {
+      "comparator": 0.0,
+      "met": true,
+      "ols": 0.6463228185656069
+    },
+    "ols_rmse_below_mean_dummy": {
+      "comparator": 39.607093786299075,
+      "met": true,
+      "ols": 23.550651047237434
+    }
+  },
+  "preprocessing": {
+    "category_audit": {
+      "Agent": {
+        "training_categories": 208,
+        "unknown_validation_categories": [
+          "158",
+          "216",
+          "280",
+          "289",
+          "294",
+          "331",
+          "408",
+          "453",
+          "480",
+          "64",
+          "73"
+        ],
+        "unknown_validation_rows": 32
+      },
+      "ArrivalDateMonth": {
+        "training_categories": 12,
+        "unknown_validation_categories": [],
+        "unknown_validation_rows": 0
+      },
+      "Company": {
+        "training_categories": 177,
+        "unknown_validation_categories": [
+          "106",
+          "11",
+          "122",
+          "229",
+          "254",
+          "312",
+          "314",
+          "361",
+          "379",
+          "395",
+          "410",
+          "417",
+          "420",
+          "443",
+          "478",
+          "489",
+          "65"
+        ],
+        "unknown_validation_rows": 38
+      },
+      "Country": {
+        "training_categories": 157,
+        "unknown_validation_categories": [
+          "ATA",
+          "GGY",
+          "KHM",
+          "NIC",
+          "SLV",
+          "SYR"
+        ],
+        "unknown_validation_rows": 9
+      },
+      "CustomerType": {
+        "training_categories": 4,
+        "unknown_validation_categories": [],
+        "unknown_validation_rows": 0
+      },
+      "DistributionChannel": {
+        "training_categories": 5,
+        "unknown_validation_categories": [],
+        "unknown_validation_rows": 0
+      },
+      "IsRepeatedGuest": {
+        "training_categories": 2,
+        "unknown_validation_categories": [],
+        "unknown_validation_rows": 0
+      },
+      "MarketSegment": {
+        "training_categories": 8,
+        "unknown_validation_categories": [],
+        "unknown_validation_rows": 0
+      },
+      "Meal": {
+        "training_categories": 4,
+        "unknown_validation_categories": [],
+        "unknown_validation_rows": 0
+      },
+      "ReservedRoomType": {
+        "training_categories": 8,
+        "unknown_validation_categories": [],
+        "unknown_validation_rows": 0
+      }
+    },
+    "children_training_median": 0.0,
+    "maximum_training_categories_in_one_field": 208,
+    "raw_feature_count": 20,
+    "transformed_feature_count": 585,
+    "transformed_output_is_sparse": true
+  },
+  "provenance": {
+    "file_sha256": {
+      "data/H2.csv": "6796f5b9b2b9e7281662b29730fc2880f8e614107d0d14d09be2ede1a6e605a4",
+      "data/split_membership.csv": "a7acc79faa6bd24a06d572c2c2797fe2119c1c2fdcc04e91f6d9fae20f348226"
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.10 (tags/v3.14.10:b703b2c, Oct 25 2026, 17:36:52) [MSC v.1944 64 bit (AMD64)]",
+    "team_commit": "d4a4394545f0fdaa4ea017656c7acd22d384b950",
+    "team_repository": "https://github.com/HamzaAlabiad/mashroo3-ta3leem-makana",
+    "versions": {
+      "joblib": "1.6.0",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.4",
+      "pandas": "3.1.0",
+      "scikit_learn": "1.9.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "split": {
+    "cross_partition_duplicate_groups": 0,
+    "loader_exposed_test_outputs": false,
+    "train_duplicate_groups": 37398,
+    "train_rows": 55299,
+    "validation_duplicate_groups": 8015,
+    "validation_rows": 11966
+  },
+  "training_diagnostics": {
+    "cancellation_subgroups": {
+      "0": {
+        "mae": 16.31500893606734,
+        "mse": 571.7859507349349,
+        "r2": 0.6520009399769077,
+        "rmse": 23.912046142790352,
+        "rows": 32336
+      },
+      "1": {
+        "mae": 14.32616049225269,
+        "mse": 1640.844945286212,
+        "r2": 0.3723688960141458,
+        "rmse": 40.50734433761626,
+        "rows": 22963
+      }
+    },
+    "extremes": {
+      "actual_quantiles": {
+        "0": 0.0,
+        "0.5": 99.9,
+        "0.9": 156.0,
+        "0.95": 174.80999999999986,
+        "0.99": 225.48839999999865,
+        "0.999": 285.89305999999743,
+        "1": 5400.0
+      },
+      "metrics_without_largest_actual": {
+        "mae": 15.393423671741111,
+        "mse": 506.1828291737009,
+        "r2": 0.6712279569867843,
+        "rmse": 22.49850726545432
+      },
+      "rows": 55299,
+      "top_1_percent_error_rows": 553,
+      "top_1_percent_share_of_sse": 0.6204469725805698,
+      "zero_adr_rows": 875
+    }
+  },
+  "validation_diagnostics": {
+    "cancellation_subgroups": {
+      "0": {
+        "mae": 16.937060478982783,
+        "mse": 620.547044391832,
+        "r2": 0.6188453529739799,
+        "rmse": 24.91078168969878,
+        "rows": 6952
+      },
+      "1": {
+        "mae": 14.558503706800987,
+        "mse": 463.242400632524,
+        "r2": 0.6878537746874588,
+        "rmse": 21.523066710683306,
+        "rows": 5014
+      }
+    },
+    "extremes": {
+      "actual_quantiles": {
+        "0": 0.0,
+        "0.5": 100.0,
+        "0.9": 157.025,
+        "0.95": 180.0,
+        "0.99": 230.0,
+        "0.999": 289.0307999999999,
+        "1": 338.0
+      },
+      "metrics_without_largest_actual": {
+        "mae": 15.935976920134808,
+        "mse": 554.2837030177586,
+        "r2": 0.645557681284098,
+        "rmse": 23.5432305136266
+      },
+      "rows": 11966,
+      "top_1_percent_error_rows": 120,
+      "top_1_percent_share_of_sse": 0.23015418051968006,
+      "zero_adr_rows": 158
+    },
+    "quality_segments": {
+      "adr_at_or_above_training_99th_percentile": {
+        "mae": 53.27457050250016,
+        "mse": 4136.006749088726,
+        "r2": -6.981624411021863,
+        "rmse": 64.31179323490153,
+        "rows": 145
+      },
+      "zero_adr": {
+        "mae": 61.49072201501608,
+        "mse": 5401.6068875426445,
+        "r2": 0.0,
+        "rmse": 73.4956249551131,
+        "rows": 158
+      },
+      "zero_nights": {
+        "mae": 86.00520447404504,
+        "mse": 8421.84278986324,
+        "r2": 0.0,
+        "rmse": 91.77059872237535,
+        "rows": 45
+      }
+    }
+  }
+}

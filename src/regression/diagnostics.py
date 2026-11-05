@@ -1,0 +1,120 @@
+"""Plots and diagnostic tables for the OLS baseline."""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+from .evaluation import regression_metrics
+
+
+def _save_figure(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    plt.tight_layout()
+    plt.savefig(path, dpi=160, bbox_inches="tight")
+    plt.close()
+
+
+def plot_predicted_vs_actual(y_true, y_pred, partition: str, path: Path) -> None:
+    actual = np.asarray(y_true, dtype=float)
+    predicted = np.asarray(y_pred, dtype=float)
+    fig, ax = plt.subplots(figsize=(7.2, 5.6))
+    ax.scatter(actual, predicted, s=9, alpha=0.25, edgecolors="none")
+    lower = float(min(actual.min(), predicted.min()))
+    upper = float(max(actual.max(), predicted.max()))
+    ax.plot([lower, upper], [lower, upper], color="#c62828", linewidth=1.5, label="Ideal")
+    ax.set(title=f"OLS predicted vs actual ADR - {partition}", xlabel="Actual ADR", ylabel="Predicted ADR")
+    ax.legend()
+    ax.grid(alpha=0.2)
+    _save_figure(path)
+
+
+def plot_residuals(y_true, y_pred, partition: str, path: Path) -> None:
+    actual = np.asarray(y_true, dtype=float)
+    predicted = np.asarray(y_pred, dtype=float)
+    residuals = actual - predicted
+    fig, ax = plt.subplots(figsize=(7.2, 5.6))
+    ax.scatter(predicted, residuals, s=9, alpha=0.25, edgecolors="none")
+    ax.axhline(0, color="#c62828", linewidth=1.5)
+    ax.set(title=f"OLS residuals vs predictions - {partition}", xlabel="Predicted ADR", ylabel="Residual (actual - predicted)")
+    ax.grid(alpha=0.2)
+    _save_figure(path)
+
+
+def plot_residual_distribution(y_true, y_pred, path: Path) -> None:
+    residuals = np.asarray(y_true, dtype=float) - np.asarray(y_pred, dtype=float)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
+    axes[0].hist(residuals, bins=80, color="#1565c0", alpha=0.85)
+    axes[0].axvline(0, color="#c62828", linewidth=1.2)
+    axes[0].set(title="Validation residual distribution", xlabel="Residual", ylabel="Bookings")
+    stats.probplot(residuals, dist="norm", plot=axes[1])
+    axes[1].set_title("Validation residual normal Q-Q plot")
+    _save_figure(path)
+
+
+def prediction_table(indices, y_true, y_pred, cancellation) -> pd.DataFrame:
+    table = pd.DataFrame({
+        "RowId": np.asarray(indices, dtype=int),
+        "actual_adr": np.asarray(y_true, dtype=float),
+        "predicted_adr": np.asarray(y_pred, dtype=float),
+        "is_canceled": np.asarray(cancellation, dtype=int),
+    })
+    table["residual"] = table["actual_adr"] - table["predicted_adr"]
+    table["absolute_error"] = table["residual"].abs()
+    table["squared_error"] = table["residual"].pow(2)
+    return table
+
+
+def extreme_diagnostics(table: pd.DataFrame) -> dict:
+    count = len(table)
+    cutoff = max(1, int(np.ceil(count * 0.01)))
+    sorted_errors = table.sort_values("squared_error", ascending=False)
+    total_sse = float(table["squared_error"].sum())
+    top_sse = float(sorted_errors.head(cutoff)["squared_error"].sum())
+    actual = table["actual_adr"]
+    return {
+        "rows": count,
+        "actual_quantiles": {
+            str(q): float(actual.quantile(q)) for q in [0, 0.5, 0.9, 0.95, 0.99, 0.999, 1]
+        },
+        "zero_adr_rows": int(actual.eq(0).sum()),
+        "top_1_percent_error_rows": cutoff,
+        "top_1_percent_share_of_sse": float(top_sse / total_sse) if total_sse else 0.0,
+        "metrics_without_largest_actual": regression_metrics(
+            table.loc[actual.ne(actual.max()), "actual_adr"],
+            table.loc[actual.ne(actual.max()), "predicted_adr"],
+        ) if actual.ne(actual.max()).any() else None,
+    }
+
+
+def coefficient_table(model) -> pd.DataFrame:
+    preprocessor = model.named_steps["preprocessor"]
+    names = preprocessor.get_feature_names_out()
+    coefficients = np.asarray(model.named_steps["regressor"].coef_, dtype=float)
+    if len(names) != len(coefficients):
+        raise ValueError("Coefficient and transformed-feature counts differ.")
+    table = pd.DataFrame({"feature": names, "coefficient": coefficients})
+    table["absolute_coefficient"] = table["coefficient"].abs()
+    return table.sort_values("absolute_coefficient", ascending=False).reset_index(drop=True)
+
+
+def write_json(path: Path, content) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        json.dump(content, stream, indent=2, sort_keys=True, allow_nan=False)
+        stream.write("\n")
+
+
+def write_csv(path: Path, table: pd.DataFrame) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(path, index=False, quoting=csv.QUOTE_MINIMAL, lineterminator="\n")

@@ -1,0 +1,96 @@
+"""Persistence and inference contracts for the Milestone 1 baseline."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.utils.validation import check_is_fitted
+
+from .constants import FEATURES, MODEL_LABEL, PREDICTION_POINT, TARGET, TEAM_COMMIT
+
+
+ARTIFACT_FORMAT_VERSION = 1
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_inference_frame(data: pd.DataFrame) -> pd.DataFrame:
+    if not isinstance(data, pd.DataFrame):
+        raise TypeError("Inference input must be a pandas DataFrame.")
+    if not data.columns.is_unique:
+        raise ValueError("Inference columns must be unique.")
+    expected = set(FEATURES)
+    actual = set(data.columns)
+    missing = sorted(expected - actual)
+    extra = sorted(actual - expected)
+    if missing or extra:
+        raise ValueError(f"Inference schema mismatch. Missing={missing}; extra={extra}")
+    if data.empty:
+        raise ValueError("Inference input must contain at least one record.")
+    return data.loc[:, list(FEATURES)].copy()
+
+
+def save_baseline_artifact(model, path: Path, metadata: dict) -> None:
+    check_is_fitted(model)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "artifact_format_version": ARTIFACT_FORMAT_VERSION,
+        "model_label": MODEL_LABEL,
+        "target": TARGET,
+        "prediction_point": PREDICTION_POINT,
+        "feature_columns": list(FEATURES),
+        "team_commit": TEAM_COMMIT,
+        "model": model,
+        "metadata": metadata,
+    }
+    joblib.dump(payload, path, compress=3)
+
+
+def load_baseline_artifact(path: Path) -> dict:
+    payload = joblib.load(path)
+    required = {
+        "artifact_format_version",
+        "model_label",
+        "target",
+        "prediction_point",
+        "feature_columns",
+        "team_commit",
+        "model",
+        "metadata",
+    }
+    if not isinstance(payload, dict) or not required.issubset(payload):
+        raise ValueError("Unrecognized or incomplete ADR artifact.")
+    if payload["artifact_format_version"] != ARTIFACT_FORMAT_VERSION:
+        raise ValueError("Unsupported artifact format version.")
+    if tuple(payload["feature_columns"]) != FEATURES or payload["target"] != TARGET:
+        raise ValueError("Artifact feature or target contract differs from this implementation.")
+    check_is_fitted(payload["model"])
+    return payload
+
+
+def predict_frame(payload: dict, data: pd.DataFrame) -> np.ndarray:
+    prepared = validate_inference_frame(data)
+    predictions = np.asarray(payload["model"].predict(prepared), dtype=float).reshape(-1)
+    if predictions.size != len(prepared) or not np.isfinite(predictions).all():
+        raise ValueError("Artifact returned invalid predictions.")
+    return predictions
+
+
+def load_json_records(path: Path) -> pd.DataFrame:
+    with path.open(encoding="utf-8") as stream:
+        content = json.load(stream)
+    records = content if isinstance(content, list) else [content]
+    if not all(isinstance(record, dict) for record in records):
+        raise ValueError("Inference JSON must be an object or a list of objects.")
+    return pd.DataFrame.from_records(records)
