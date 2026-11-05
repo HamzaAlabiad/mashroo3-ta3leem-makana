@@ -1,0 +1,96 @@
+{
+  "task": "classification",
+  "target": "IsCanceled",
+  "positive_class": 1,
+  "model": "LogisticRegression",
+  "experiment": "untuned_baseline",
+  "prediction_point": "Booking creation",
+  "settings": {
+    "C": 1.0,
+    "solver": "lbfgs",
+    "max_iter": 1000,
+    "l1_ratio": 0.0,
+    "regularization": "L2",
+    "class_weight": null,
+    "tol": 0.0001
+  },
+  "decision_threshold": 0.5,
+  "prediction_rule": "sklearn predict; probability-column 1 denotes cancellation",
+  "actual_iterations": [
+    173
+  ],
+  "training_seconds": 1.0257412000210024,
+  "train_samples": 55299,
+  "validation_samples": 11966,
+  "source_input_count": 20,
+  "encoded_input_count": 595,
+  "numeric_features": [
+    "LeadTime",
+    "StaysInWeekendNights",
+    "StaysInWeekNights",
+    "Adults",
+    "Children",
+    "Babies",
+    "PreviousCancellations",
+    "PreviousBookingsNotCanceled",
+    "RequiredCarParkingSpaces",
+    "TotalOfSpecialRequests"
+  ],
+  "categorical_features": [
+    "ArrivalDateMonth",
+    "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
+    "IsRepeatedGuest",
+    "ReservedRoomType",
+    "Agent",
+    "Company",
+    "CustomerType"
+  ],
+  "split": {
+    "membership_file": "data/split_membership.csv",
+    "method": "saved two-stage GroupShuffleSplit",
+    "seed": 42,
+    "target_group_proportions": [
+      0.7,
+      0.15,
+      0.15
+    ]
+  },
+  "excluded_train_samples": 0,
+  "excluded_validation_samples": 0,
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "final_test_evaluated": false,
+  "validation": {
+    "accuracy": 0.8142236336286144,
+    "precision": 0.8051607260004373,
+    "recall": 0.7343438372556841,
+    "f1": 0.7681235005736935,
+    "roc_auc": 0.893747937306038,
+    "confusion_matrix": [
+      [
+        6061,
+        891
+      ],
+      [
+        1332,
+        3682
+      ]
+    ],
+    "confusion_matrix_labels": [
+      0,
+      1
+    ],
+    "confusion_matrix_axes": {
+      "rows": "actual",
+      "columns": "predicted"
+    }
+  }
+}
