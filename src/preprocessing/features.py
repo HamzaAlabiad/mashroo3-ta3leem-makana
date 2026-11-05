@@ -1,6 +1,6 @@
 """Milestone 1 feature configuration for OLS, logistic regression and K-Means."""
 
-PREDICTION_POINT = "Booking creation"
+PREDICTION_POINT = "Recorded pre-arrival booking snapshot (relative to day before arrival)"
 CLUSTERING_OBJECTIVE = "Group bookings by party composition and stay style"
 
 REGRESSION_TARGET = "ADR"
