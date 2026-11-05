@@ -19,9 +19,9 @@ A machine learning project using the **City Hotel (H2)** booking dataset for:
 
 ## Current Status
 
-Tam el: Environment setup, H2 loading and verification, reproducible data splitting, and training-data EDA are implemented. \
+Tam el: Environment setup, H2 loading and verification, reproducible data splitting, training-data EDA, shared preprocessing, and the ADR regression baseline are implemented. \
 \
-Yatem el: Shared preprocessing and the three baseline experiments.
+Yatem el: Classification and clustering baseline experiments.
 
 ## Environment Setup (Windows)
 
@@ -138,3 +138,9 @@ The command generates seven CSV tables and six PNG figures in `outputs/`. Runnin
 - Cancellation percentages increase across the selected LeadTime bands, from 22.08% for 0–30 days to 64.16% for 181+ days. This is a descriptive association, not a causal conclusion.
 
 EDA preserves the original dataset and saved split membership. The ADR zoom and LeadTime bands are presentation choices; they do not change the model inputs. Missing-value handling, encoding, scaling, and task-specific feature decisions belong to the subsequent preprocessing work.
+
+## Regression Baseline
+
+The Milestone 1 ADR regression baseline is implemented with scikit-learn's Ordinary Least Squares `LinearRegression`, selected as a clear, untuned reference for later model comparisons. It uses `load_supervised_data("regression")` and places the returned preprocessing pipeline before the estimator, so the existing category rules, `Children` imputation, and one-hot encoding are learned from the 55,299 training bookings and then reused unchanged for the 11,966 validation bookings. The final test partition was not used.
+
+The baseline achieved validation MAE of **15.94**, RMSE of **23.55**, and R² of **0.6463**. It reduced MAE by 45.17% relative to the median dummy and RMSE by 40.54% relative to the mean dummy, showing useful predictive value despite weaker behavior for zero-night, zero-ADR, and unusually high-ADR bookings; the retained ADR 5,400 training record also makes squared-error training metrics unusually sensitive. Milestone 2 will compare Ridge, Random Forest, and HistGradientBoosting baselines, tune their hyperparameters with group-aware validation, and reserve the final test set for the selected model.
