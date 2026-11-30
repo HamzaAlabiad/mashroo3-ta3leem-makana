@@ -109,4 +109,3 @@ def make_search(model_name: str, preprocessor):
             **common,
         )
     raise ValueError(f"Unsupported Milestone 2 model: {model_name}")
-

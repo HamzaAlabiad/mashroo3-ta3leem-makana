@@ -117,4 +117,3 @@ def run_pca_experiments() -> dict:
     }
     write_json(RESULTS_PATH, bundle)
     return bundle
-

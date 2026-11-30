@@ -228,4 +228,3 @@ def run_final_evaluation(*, confirm_final_test: bool = False) -> dict:
     }
     write_json(FINAL_RESULTS_PATH, bundle)
     return bundle
-

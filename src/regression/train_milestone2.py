@@ -241,4 +241,3 @@ def run_validation_experiments() -> dict:
     }
     write_json(RESULTS_PATH, bundle)
     return bundle
-
