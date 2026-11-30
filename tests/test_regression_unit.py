@@ -115,6 +115,13 @@ class ModelCompatibilityTests(unittest.TestCase):
                 self.assertTrue(sparse.issparse(transformed))
                 self.assertTrue(np.isfinite(model.predict(self.x.iloc[:2])).all())
 
+        ridge = make_ridge_pipeline(make_regression_preprocessor())
+        ridge.fit(self.x, self.y)
+        transformed = ridge.named_steps["preprocessor"].transform(self.x.iloc[:2])
+        scaled = ridge.named_steps["feature_scaler"].transform(transformed)
+        self.assertTrue(sparse.issparse(scaled))
+        self.assertFalse(ridge.named_steps["feature_scaler"].with_mean)
+
     def test_hist_gradient_boosting_uses_separate_dense_categorical_path(self):
         model = make_hist_gradient_boosting_pipeline()
         model.fit(self.x, self.y)

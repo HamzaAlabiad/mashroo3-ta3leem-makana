@@ -8,7 +8,7 @@ from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.pipeline import FeatureUnion, Pipeline
-from sklearn.preprocessing import OrdinalEncoder
+from sklearn.preprocessing import OrdinalEncoder, StandardScaler
 
 from src.preprocessing.numeric import make_regression_numeric_transformer
 from src.preprocessing.policies import make_category_replacement_transformer
@@ -37,6 +37,7 @@ def make_ridge_pipeline(preprocessor, *, alpha: float = 1.0, solver: str = "lsqr
     """Create a sparse-compatible Ridge pipeline with explicit parameters."""
     return Pipeline([
         ("preprocessor", clone(preprocessor)),
+        ("feature_scaler", StandardScaler(with_mean=False)),
         ("regressor", Ridge(alpha=alpha, solver=solver)),
     ])
 
