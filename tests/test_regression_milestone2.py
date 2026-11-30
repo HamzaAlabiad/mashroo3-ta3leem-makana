@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
+from src.preprocessing.datasets import load_supervised_data, load_supervised_test_data
 from src.preprocessing.pipelines import make_regression_preprocessor
 from src.regression.constants import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES
 from src.regression.modeling import make_milestone2_pipeline, make_pca_pipeline
@@ -12,6 +13,17 @@ from src.regression.train_milestone2 import _select_candidate, _strip_search_pre
 
 
 class Milestone2SelectionTests(unittest.TestCase):
+    def test_final_test_loader_is_explicit_and_group_disjoint(self):
+        development = load_supervised_data("regression")
+        final = load_supervised_test_data("regression")
+        self.assertFalse(any(key.endswith("_test") for key in development))
+        self.assertEqual(len(final["X_test"]), 12065)
+        self.assertTrue(final["X_test"].index.equals(final["y_test"].index))
+        development_groups = set(development["groups_train"]) | set(
+            development["groups_validation"]
+        )
+        self.assertFalse(development_groups.intersection(set(final["groups_test"])))
+
     def test_search_parameter_names_are_saved_without_pipeline_prefix(self):
         result = _strip_search_prefix({"regressor__alpha": 10.0, "other": 2})
         self.assertEqual(result, {"alpha": 10.0, "other": 2})
