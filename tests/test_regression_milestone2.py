@@ -1,0 +1,55 @@
+"""Contracts for Milestone 2 regression selection and reconstruction."""
+
+import unittest
+
+from src.preprocessing.pipelines import make_regression_preprocessor
+from src.regression.modeling import make_milestone2_pipeline
+from src.regression.train_milestone2 import _select_candidate, _strip_search_prefix
+
+
+class Milestone2SelectionTests(unittest.TestCase):
+    def test_search_parameter_names_are_saved_without_pipeline_prefix(self):
+        result = _strip_search_prefix({"regressor__alpha": 10.0, "other": 2})
+        self.assertEqual(result, {"alpha": 10.0, "other": 2})
+
+    def test_selection_uses_validation_mae_then_rmse(self):
+        rows = [
+            {
+                "model": "ridge", "variant": "tuned", "parameters": {"alpha": 10.0},
+                "mae": 12.0, "mse": 300.0, "rmse": 17.0, "r2": 0.7,
+            },
+            {
+                "model": "random_forest", "variant": "baseline", "parameters": {},
+                "mae": 11.0, "mse": 340.0, "rmse": 18.0, "r2": 0.68,
+            },
+            {
+                "model": "hist_gradient_boosting", "variant": "tuned", "parameters": {},
+                "mae": 11.0, "mse": 320.0, "rmse": 17.5, "r2": 0.69,
+            },
+        ]
+        selected = _select_candidate(rows)
+        self.assertEqual(selected["model"], "hist_gradient_boosting")
+        self.assertEqual(selected["variant"], "tuned")
+
+    def test_recorded_parameters_rebuild_each_model_family(self):
+        preprocessor = make_regression_preprocessor()
+        candidates = {
+            "ridge": {"alpha": 10.0, "solver": "lsqr"},
+            "random_forest": {
+                "n_estimators": 20, "max_depth": 6, "min_samples_leaf": 2,
+                "max_features": "sqrt", "max_samples": 0.8,
+            },
+            "hist_gradient_boosting": {
+                "learning_rate": 0.05, "max_iter": 80, "max_leaf_nodes": 15,
+                "min_samples_leaf": 10, "l2_regularization": 1.0,
+            },
+        }
+        for name, parameters in candidates.items():
+            with self.subTest(model=name):
+                model = make_milestone2_pipeline(name, preprocessor, parameters, n_jobs=1)
+                self.assertEqual(model.named_steps["regressor"].random_state if name != "ridge" else 42, 42)
+
+
+if __name__ == "__main__":
+    unittest.main()
+

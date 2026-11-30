@@ -1,4 +1,4 @@
-"""Plots and diagnostic tables for the OLS baseline."""
+"""Plots and diagnostic tables for ADR regression."""
 
 from __future__ import annotations
 
@@ -59,6 +59,29 @@ def plot_residual_distribution(y_true, y_pred, path: Path) -> None:
     axes[0].set(title="Validation residual distribution", xlabel="Residual", ylabel="Bookings")
     stats.probplot(residuals, dist="norm", plot=axes[1])
     axes[1].set_title("Validation residual normal Q-Q plot")
+    _save_figure(path)
+
+
+def plot_model_comparison(table: pd.DataFrame, path: Path) -> None:
+    """Plot validation metrics for the baseline and tuned candidates."""
+    required = {"candidate", "mae", "rmse", "r2"}
+    if not required.issubset(table.columns) or table.empty:
+        raise ValueError("Model comparison table is incomplete.")
+    ordered = table.sort_values("mae", ascending=True).reset_index(drop=True)
+    labels = ordered["candidate"].tolist()
+    positions = np.arange(len(ordered))
+    fig, axes = plt.subplots(1, 3, figsize=(15, max(5.2, 0.55 * len(ordered))))
+    for ax, metric, title, color in [
+        (axes[0], "mae", "Validation MAE (lower is better)", "#1565c0"),
+        (axes[1], "rmse", "Validation RMSE (lower is better)", "#2e7d32"),
+        (axes[2], "r2", "Validation R² (higher is better)", "#6a1b9a"),
+    ]:
+        values = ordered[metric].to_numpy(dtype=float)
+        ax.barh(positions, values, color=color, alpha=0.85)
+        ax.set_yticks(positions, labels if ax is axes[0] else [])
+        ax.invert_yaxis()
+        ax.set_title(title)
+        ax.grid(axis="x", alpha=0.2)
     _save_figure(path)
 
 

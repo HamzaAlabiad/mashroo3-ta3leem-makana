@@ -49,6 +49,7 @@ def make_random_forest_pipeline(
     max_depth: int | None = None,
     min_samples_leaf: int = 1,
     max_features: float | str = 1.0,
+    max_samples: float | None = None,
     n_jobs: int | None = -1,
 ) -> Pipeline:
     """Create a sparse-compatible Random Forest pipeline."""
@@ -61,11 +62,31 @@ def make_random_forest_pipeline(
                 max_depth=max_depth,
                 min_samples_leaf=min_samples_leaf,
                 max_features=max_features,
+                max_samples=max_samples,
                 random_state=42,
                 n_jobs=n_jobs,
             ),
         ),
     ])
+
+
+def make_milestone2_pipeline(
+    model_name: str,
+    preprocessor,
+    parameters: dict | None = None,
+    *,
+    n_jobs: int | None = -1,
+) -> Pipeline:
+    """Rebuild one approved Milestone 2 candidate from recorded parameters."""
+    values = dict(parameters or {})
+    if model_name == "ridge":
+        return make_ridge_pipeline(preprocessor, **values)
+    if model_name == "random_forest":
+        values.setdefault("n_jobs", n_jobs)
+        return make_random_forest_pipeline(preprocessor, **values)
+    if model_name == "hist_gradient_boosting":
+        return make_hist_gradient_boosting_pipeline(**values)
+    raise ValueError(f"Unsupported Milestone 2 model: {model_name}")
 
 
 def make_hist_gradient_boosting_pipeline(
