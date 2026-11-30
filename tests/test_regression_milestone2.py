@@ -1,6 +1,8 @@
 """Contracts for Milestone 2 regression selection and reconstruction."""
 
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
@@ -8,6 +10,12 @@ import pandas as pd
 from src.preprocessing.datasets import load_supervised_data, load_supervised_test_data
 from src.preprocessing.pipelines import make_regression_preprocessor
 from src.regression.constants import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES
+from src.regression.artifact import (
+    load_regression_artifact,
+    predict_frame,
+    save_regression_artifact,
+)
+from src.regression.finalize_milestone2 import _freeze_selection
 from src.regression.modeling import make_milestone2_pipeline, make_pca_pipeline
 from src.regression.train_milestone2 import _select_candidate, _strip_search_prefix
 
@@ -66,13 +74,7 @@ class Milestone2SelectionTests(unittest.TestCase):
                 self.assertEqual(model.named_steps["regressor"].random_state if name != "ridge" else 42, 42)
 
     def test_pca_pipeline_is_training_fitted_and_reduces_dimensions(self):
-        data = {}
-        for offset, column in enumerate(NUMERIC_FEATURES):
-            data[column] = [(index + offset) % 7 for index in range(60)]
-        data["Children"][3] = np.nan
-        for offset, column in enumerate(CATEGORICAL_FEATURES):
-            data[column] = [f"{column}_{(index + offset) % 4}" for index in range(60)]
-        x = pd.DataFrame(data, columns=FEATURES)
+        x = _synthetic_features()
         y = x.select_dtypes(include="number").fillna(0).sum(axis=1)
         model = make_pca_pipeline(
             "ridge",
@@ -84,6 +86,56 @@ class Milestone2SelectionTests(unittest.TestCase):
         transformed = model[:-1].transform(x.iloc[:3])
         self.assertLess(transformed.shape[1], model.named_steps["preprocessor"].transform(x).shape[1])
         self.assertGreaterEqual(model.named_steps["pca"].explained_variance_ratio_.sum(), 0.95)
+
+    def test_selection_is_frozen_without_test_metrics(self):
+        validation = {
+            "experiment": {"final_test_evaluated": False},
+            "selection": {
+                "criterion": "validation MAE",
+                "model": "random_forest",
+                "variant": "baseline",
+                "parameters": {"n_estimators": 100},
+                "validation_metrics": {"mae": 11.4, "mse": 390.0, "rmse": 19.8, "r2": 0.75},
+            },
+        }
+        pca = {
+            "experiment": {"final_test_evaluated": False},
+            "comparison": [{
+                "model": "random_forest", "variant": "pca",
+                "mae": 13.5, "mse": 468.0, "rmse": 21.6, "r2": 0.70,
+            }],
+        }
+        frozen = _freeze_selection(validation, pca)
+        self.assertEqual(frozen["model"], "random_forest")
+        self.assertTrue(frozen["frozen_before_test"])
+
+    def test_generic_artifact_round_trip_preserves_predictions(self):
+        x = _synthetic_features()
+        y = x.select_dtypes(include="number").fillna(0).sum(axis=1)
+        model = make_milestone2_pipeline(
+            "ridge", make_regression_preprocessor(), {"alpha": 1.0, "solver": "lsqr"},
+        )
+        model.fit(x, y)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "model.joblib"
+            save_regression_artifact(
+                model, path, {"purpose": "test"},
+                model_label="Milestone 2 test model", team_commit="test-revision",
+            )
+            restored = load_regression_artifact(path)
+            np.testing.assert_allclose(
+                predict_frame(restored, x.iloc[:3]), model.predict(x.iloc[:3]),
+            )
+
+
+def _synthetic_features(rows=60):
+    data = {}
+    for offset, column in enumerate(NUMERIC_FEATURES):
+        data[column] = [(index + offset) % 7 for index in range(rows)]
+    data["Children"][min(3, rows - 1)] = np.nan
+    for offset, column in enumerate(CATEGORICAL_FEATURES):
+        data[column] = [f"{column}_{(index + offset) % 4}" for index in range(rows)]
+    return pd.DataFrame(data, columns=FEATURES)
 
 
 if __name__ == "__main__":

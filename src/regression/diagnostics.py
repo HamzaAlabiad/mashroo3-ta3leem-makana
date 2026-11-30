@@ -25,7 +25,9 @@ def _save_figure(path: Path) -> None:
     plt.close()
 
 
-def plot_predicted_vs_actual(y_true, y_pred, partition: str, path: Path) -> None:
+def plot_predicted_vs_actual(
+    y_true, y_pred, partition: str, path: Path, model_label: str = "OLS",
+) -> None:
     actual = np.asarray(y_true, dtype=float)
     predicted = np.asarray(y_pred, dtype=float)
     fig, ax = plt.subplots(figsize=(7.2, 5.6))
@@ -33,32 +35,42 @@ def plot_predicted_vs_actual(y_true, y_pred, partition: str, path: Path) -> None
     lower = float(min(actual.min(), predicted.min()))
     upper = float(max(actual.max(), predicted.max()))
     ax.plot([lower, upper], [lower, upper], color="#c62828", linewidth=1.5, label="Ideal")
-    ax.set(title=f"OLS predicted vs actual ADR - {partition}", xlabel="Actual ADR", ylabel="Predicted ADR")
+    ax.set(title=f"{model_label} predicted vs actual ADR - {partition}", xlabel="Actual ADR", ylabel="Predicted ADR")
     ax.legend()
     ax.grid(alpha=0.2)
     _save_figure(path)
 
 
-def plot_residuals(y_true, y_pred, partition: str, path: Path) -> None:
+def plot_residuals(
+    y_true, y_pred, partition: str, path: Path, model_label: str = "OLS",
+) -> None:
     actual = np.asarray(y_true, dtype=float)
     predicted = np.asarray(y_pred, dtype=float)
     residuals = actual - predicted
     fig, ax = plt.subplots(figsize=(7.2, 5.6))
     ax.scatter(predicted, residuals, s=9, alpha=0.25, edgecolors="none")
     ax.axhline(0, color="#c62828", linewidth=1.5)
-    ax.set(title=f"OLS residuals vs predictions - {partition}", xlabel="Predicted ADR", ylabel="Residual (actual - predicted)")
+    ax.set(title=f"{model_label} residuals vs predictions - {partition}", xlabel="Predicted ADR", ylabel="Residual (actual - predicted)")
     ax.grid(alpha=0.2)
     _save_figure(path)
 
 
-def plot_residual_distribution(y_true, y_pred, path: Path) -> None:
+def plot_residual_distribution(
+    y_true,
+    y_pred,
+    path: Path,
+    *,
+    partition: str = "validation",
+    model_label: str | None = None,
+) -> None:
     residuals = np.asarray(y_true, dtype=float) - np.asarray(y_pred, dtype=float)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
     axes[0].hist(residuals, bins=80, color="#1565c0", alpha=0.85)
     axes[0].axvline(0, color="#c62828", linewidth=1.2)
-    axes[0].set(title="Validation residual distribution", xlabel="Residual", ylabel="Bookings")
+    prefix = f"{model_label} {partition}" if model_label else partition.capitalize()
+    axes[0].set(title=f"{prefix} residual distribution", xlabel="Residual", ylabel="Bookings")
     stats.probplot(residuals, dist="norm", plot=axes[1])
-    axes[1].set_title("Validation residual normal Q-Q plot")
+    axes[1].set_title(f"{prefix} residual normal Q-Q plot")
     _save_figure(path)
 
 

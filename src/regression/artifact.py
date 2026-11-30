@@ -41,23 +41,42 @@ def validate_inference_frame(data: pd.DataFrame) -> pd.DataFrame:
     return data.loc[:, list(FEATURES)].copy()
 
 
-def save_baseline_artifact(model, path: Path, metadata: dict) -> None:
+def save_regression_artifact(
+    model,
+    path: Path,
+    metadata: dict,
+    *,
+    model_label: str,
+    team_commit: str,
+) -> None:
     check_is_fitted(model)
+    if not model_label.strip() or not team_commit.strip():
+        raise ValueError("Artifact model label and source revision are required.")
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "artifact_format_version": ARTIFACT_FORMAT_VERSION,
-        "model_label": MODEL_LABEL,
+        "model_label": model_label,
         "target": TARGET,
         "prediction_point": PREDICTION_POINT,
         "feature_columns": list(FEATURES),
-        "team_commit": TEAM_COMMIT,
+        "team_commit": team_commit,
         "model": model,
         "metadata": metadata,
     }
     joblib.dump(payload, path, compress=3)
 
 
-def load_baseline_artifact(path: Path) -> dict:
+def save_baseline_artifact(model, path: Path, metadata: dict) -> None:
+    save_regression_artifact(
+        model,
+        path,
+        metadata,
+        model_label=MODEL_LABEL,
+        team_commit=TEAM_COMMIT,
+    )
+
+
+def load_regression_artifact(path: Path) -> dict:
     payload = joblib.load(path)
     required = {
         "artifact_format_version",
@@ -76,6 +95,13 @@ def load_baseline_artifact(path: Path) -> dict:
     if tuple(payload["feature_columns"]) != FEATURES or payload["target"] != TARGET:
         raise ValueError("Artifact feature or target contract differs from this implementation.")
     check_is_fitted(payload["model"])
+    return payload
+
+
+def load_baseline_artifact(path: Path) -> dict:
+    payload = load_regression_artifact(path)
+    if payload["model_label"] != MODEL_LABEL:
+        raise ValueError("Artifact is not the Milestone 1 OLS baseline.")
     return payload
 
 
