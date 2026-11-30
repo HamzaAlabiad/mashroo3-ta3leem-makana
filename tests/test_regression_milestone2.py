@@ -18,6 +18,7 @@ from src.regression.artifact import (
 from src.regression.finalize_milestone2 import _freeze_selection
 from src.regression.modeling import make_milestone2_pipeline, make_pca_pipeline
 from src.regression.train_milestone2 import _select_candidate, _strip_search_prefix
+from scripts.predict_milestone2 import load_results_summary
 
 
 class Milestone2SelectionTests(unittest.TestCase):
@@ -126,6 +127,17 @@ class Milestone2SelectionTests(unittest.TestCase):
             np.testing.assert_allclose(
                 predict_frame(restored, x.iloc[:3]), model.predict(x.iloc[:3]),
             )
+
+    def test_results_summary_exposes_selection_tuning_and_test_metrics(self):
+        summary = load_results_summary()
+        self.assertEqual(summary["selection"]["model"], "random_forest")
+        self.assertEqual(summary["selection"]["variant"], "baseline")
+        self.assertEqual(set(summary["tuning"]), {
+            "ridge", "random_forest", "hist_gradient_boosting",
+        })
+        self.assertEqual(len(summary["model_comparison"]), 7)
+        self.assertEqual(len(summary["pca_comparison"]), 4)
+        self.assertGreater(summary["final_test_metrics"]["r2"], 0)
 
 
 def _synthetic_features(rows=60):
