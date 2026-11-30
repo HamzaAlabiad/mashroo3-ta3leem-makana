@@ -1,6 +1,8 @@
 # مشروع تعليم مكنة
 ### CSE382 — Team 62
 
+Repository: [HamzaAlabiad/mashroo3-ta3leem-makana](https://github.com/HamzaAlabiad/mashroo3-ta3leem-makana)
+
 A machine learning project using the **City Hotel (H2)** booking dataset for:
 
 - **Regression:** Predicting Average Daily Rate (`ADR`).
@@ -153,7 +155,7 @@ Ridge, Random Forest, and HistGradientBoosting regressors were evaluated before 
 | HistGradientBoosting baseline | 12.45 | 20.24 | 0.7387 |
 | HistGradientBoosting tuned | 12.37 | 19.91 | 0.7472 |
 
-The two required PCA comparisons retained 95.02% of transformed variance in 525 components, but worsened validation MAE for Ridge from 15.93 to 19.64 and Random Forest from 11.43 to 13.50, so the original representation was kept. After model choice was frozen, the selected pipeline was fitted once on combined training and validation data and evaluated once on the untouched test partition: MAE **11.86**, RMSE **20.02**, and R² **0.7438**. The close validation/test scores support stable generalization on this split, although large ADR values and zero-ADR records still produce heavy-tailed residuals. Serialized models remain local and excluded from Git; tracked JSON/CSV records and figures preserve the experiment evidence.
+For PCA, a 95% retained-variance threshold was chosen to preserve most of the information in the prepared feature matrix while still allowing dimensionality reduction. It retained 95.02% of transformed variance in 525 components, but worsened validation MAE for Ridge from 15.93 to 19.64 and Random Forest from 11.43 to 13.50, so the original representation was kept. After model choice was frozen, the selected pipeline was fitted once on combined training and validation data and evaluated once on the untouched test partition: MAE **11.86**, RMSE **20.02**, and R² **0.7438**. The close validation/test scores support stable generalization on this split, although large ADR values and zero-ADR records still produce heavy-tailed residuals. Serialized models remain local and excluded from Git; tracked JSON/CSV records and figures preserve the experiment evidence.
 
 Run the validation comparison, PCA comparison, artifact rebuild, and saved-model inference from the repository root:
 
