@@ -10,7 +10,7 @@
       "pca_components": null,
       "r2": 0.6452656230524829,
       "rmse": 23.58582304299932,
-      "variant": "pca_original"
+      "variant": "original"
     },
     {
       "candidate": "Ridge pca",
@@ -22,7 +22,7 @@
       "pca_components": 525,
       "r2": 0.5196479932798288,
       "rmse": 27.4460090206345,
-      "variant": "pca_pca"
+      "variant": "pca"
     },
     {
       "candidate": "Random Forest original",
@@ -34,7 +34,7 @@
       "pca_components": null,
       "r2": 0.7491637117068369,
       "rmse": 19.833281679994432,
-      "variant": "pca_original"
+      "variant": "original"
     },
     {
       "candidate": "Random Forest pca",
@@ -46,7 +46,7 @@
       "pca_components": 525,
       "r2": 0.7011854950365295,
       "rmse": 21.64712548004881,
-      "variant": "pca_pca"
+      "variant": "pca"
     }
   ],
   "data": {

@@ -88,7 +88,7 @@ def run_pca_experiments() -> dict:
             rows.append({
                 "candidate": f"{DISPLAY_NAMES[model_name]} {representation}",
                 "model": model_name,
-                "variant": f"pca_{representation}",
+                "variant": representation,
                 **result["metrics"]["validation"],
                 "fit_seconds": result["fit_seconds"],
                 "pca_components": result.get("components"),
