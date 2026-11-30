@@ -116,6 +116,32 @@ class ModelCompatibilityTests(unittest.TestCase):
         self.assertEqual(transformed.shape[1], len(FEATURES))
         self.assertTrue(np.isfinite(model.predict(self.x.iloc[:2])).all())
 
+    def test_milestone2_factories_apply_requested_parameters(self):
+        ridge = make_ridge_pipeline(make_regression_preprocessor(), alpha=10.0)
+        forest = make_random_forest_pipeline(
+            make_regression_preprocessor(),
+            n_estimators=25,
+            max_depth=8,
+            min_samples_leaf=3,
+            max_features="sqrt",
+            n_jobs=1,
+        )
+        boosting = make_hist_gradient_boosting_pipeline(
+            learning_rate=0.05,
+            max_iter=80,
+            max_leaf_nodes=15,
+            min_samples_leaf=10,
+            l2_regularization=1.0,
+        )
+        self.assertEqual(ridge.named_steps["regressor"].alpha, 10.0)
+        self.assertEqual(forest.named_steps["regressor"].n_estimators, 25)
+        self.assertEqual(forest.named_steps["regressor"].max_depth, 8)
+        self.assertEqual(forest.named_steps["regressor"].min_samples_leaf, 3)
+        self.assertEqual(forest.named_steps["regressor"].max_features, "sqrt")
+        self.assertEqual(boosting.named_steps["regressor"].learning_rate, 0.05)
+        self.assertEqual(boosting.named_steps["regressor"].max_iter, 80)
+        self.assertEqual(boosting.named_steps["regressor"].max_leaf_nodes, 15)
+
 
 if __name__ == "__main__":
     unittest.main()

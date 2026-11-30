@@ -1,4 +1,4 @@
-"""Model factories for the Milestone 1 baseline and future compatibility."""
+"""Model factories for the Milestone 1 baseline and Milestone 2 experiments."""
 
 from __future__ import annotations
 
@@ -33,30 +33,48 @@ def make_dummy_pipeline(preprocessor, strategy: str) -> Pipeline:
     ])
 
 
-def make_ridge_pipeline(preprocessor) -> Pipeline:
-    """Sparse-compatible Milestone 2 Ridge baseline factory."""
+def make_ridge_pipeline(preprocessor, *, alpha: float = 1.0, solver: str = "lsqr") -> Pipeline:
+    """Create a sparse-compatible Ridge pipeline with explicit parameters."""
     return Pipeline([
         ("preprocessor", clone(preprocessor)),
-        ("regressor", Ridge(alpha=1.0, solver="lsqr")),
+        ("regressor", Ridge(alpha=alpha, solver=solver)),
     ])
 
 
-def make_random_forest_pipeline(preprocessor) -> Pipeline:
-    """Sparse-compatible Milestone 2 Random Forest baseline factory."""
+def make_random_forest_pipeline(
+    preprocessor,
+    *,
+    n_estimators: int = 100,
+    max_depth: int | None = None,
+    min_samples_leaf: int = 1,
+    max_features: float | str = 1.0,
+    n_jobs: int | None = -1,
+) -> Pipeline:
+    """Create a sparse-compatible Random Forest pipeline."""
     return Pipeline([
         ("preprocessor", clone(preprocessor)),
         (
             "regressor",
             RandomForestRegressor(
-                n_estimators=100,
+                n_estimators=n_estimators,
+                max_depth=max_depth,
+                min_samples_leaf=min_samples_leaf,
+                max_features=max_features,
                 random_state=42,
-                n_jobs=-1,
+                n_jobs=n_jobs,
             ),
         ),
     ])
 
 
-def make_hist_gradient_boosting_pipeline() -> Pipeline:
+def make_hist_gradient_boosting_pipeline(
+    *,
+    learning_rate: float = 0.1,
+    max_iter: int = 100,
+    max_leaf_nodes: int = 31,
+    min_samples_leaf: int = 20,
+    l2_regularization: float = 0.0,
+) -> Pipeline:
     """Dense/native-categorical Milestone 2 factory.
 
     HistGradientBoosting does not consume the team's sparse one-hot output.
@@ -90,6 +108,11 @@ def make_hist_gradient_boosting_pipeline() -> Pipeline:
             "regressor",
             HistGradientBoostingRegressor(
                 categorical_features=categorical_mask,
+                learning_rate=learning_rate,
+                max_iter=max_iter,
+                max_leaf_nodes=max_leaf_nodes,
+                min_samples_leaf=min_samples_leaf,
+                l2_regularization=l2_regularization,
                 random_state=42,
             ),
         ),
