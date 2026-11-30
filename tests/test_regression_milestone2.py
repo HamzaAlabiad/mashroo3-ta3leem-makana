@@ -3,6 +3,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 
 import numpy as np
 import pandas as pd
@@ -14,6 +15,10 @@ from src.regression.artifact import (
     load_regression_artifact,
     predict_frame,
     save_regression_artifact,
+)
+from src.regression.build_milestone2_artifact import (
+    build_final_artifact,
+    load_frozen_selection,
 )
 from src.regression.finalize_milestone2 import _freeze_selection
 from src.regression.modeling import make_milestone2_pipeline, make_pca_pipeline
@@ -138,6 +143,34 @@ class Milestone2SelectionTests(unittest.TestCase):
         self.assertEqual(len(summary["model_comparison"]), 7)
         self.assertEqual(len(summary["pca_comparison"]), 4)
         self.assertGreater(summary["final_test_metrics"]["r2"], 0)
+
+    def test_artifact_builder_uses_frozen_selection_without_final_test(self):
+        selection = load_frozen_selection()
+        self.assertEqual(selection["model"], "random_forest")
+        self.assertTrue(selection["frozen_before_test"])
+        x = _synthetic_features()
+        y = x.select_dtypes(include="number").fillna(0).sum(axis=1)
+        development = {
+            "X_train": x.iloc[:40],
+            "y_train": y.iloc[:40],
+            "X_validation": x.iloc[40:],
+            "y_validation": y.iloc[40:],
+            "preprocessor": make_regression_preprocessor(),
+        }
+        with TemporaryDirectory() as folder:
+            artifact = Path(folder) / "model.joblib"
+            example = Path(folder) / "example.json"
+            with mock.patch(
+                "src.regression.build_milestone2_artifact.load_supervised_data",
+                return_value=development,
+            ):
+                result = build_final_artifact(
+                    artifact_path=artifact, example_path=example,
+                )
+            self.assertFalse(result["final_test_data_read"])
+            self.assertEqual(result["reload_prediction_difference"], 0.0)
+            self.assertTrue(artifact.is_file())
+            self.assertTrue(example.is_file())
 
 
 def _synthetic_features(rows=60):
