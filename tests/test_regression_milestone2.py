@@ -2,8 +2,12 @@
 
 import unittest
 
+import numpy as np
+import pandas as pd
+
 from src.preprocessing.pipelines import make_regression_preprocessor
-from src.regression.modeling import make_milestone2_pipeline
+from src.regression.constants import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES
+from src.regression.modeling import make_milestone2_pipeline, make_pca_pipeline
 from src.regression.train_milestone2 import _select_candidate, _strip_search_prefix
 
 
@@ -48,6 +52,26 @@ class Milestone2SelectionTests(unittest.TestCase):
             with self.subTest(model=name):
                 model = make_milestone2_pipeline(name, preprocessor, parameters, n_jobs=1)
                 self.assertEqual(model.named_steps["regressor"].random_state if name != "ridge" else 42, 42)
+
+    def test_pca_pipeline_is_training_fitted_and_reduces_dimensions(self):
+        data = {}
+        for offset, column in enumerate(NUMERIC_FEATURES):
+            data[column] = [(index + offset) % 7 for index in range(60)]
+        data["Children"][3] = np.nan
+        for offset, column in enumerate(CATEGORICAL_FEATURES):
+            data[column] = [f"{column}_{(index + offset) % 4}" for index in range(60)]
+        x = pd.DataFrame(data, columns=FEATURES)
+        y = x.select_dtypes(include="number").fillna(0).sum(axis=1)
+        model = make_pca_pipeline(
+            "ridge",
+            make_regression_preprocessor(),
+            {"alpha": 1.0, "solver": "lsqr"},
+            variance_to_keep=0.95,
+        )
+        model.fit(x, y)
+        transformed = model[:-1].transform(x.iloc[:3])
+        self.assertLess(transformed.shape[1], model.named_steps["preprocessor"].transform(x).shape[1])
+        self.assertGreaterEqual(model.named_steps["pca"].explained_variance_ratio_.sum(), 0.95)
 
 
 if __name__ == "__main__":

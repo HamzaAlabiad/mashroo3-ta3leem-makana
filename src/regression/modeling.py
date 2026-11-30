@@ -7,8 +7,10 @@ from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.decomposition import PCA
 from sklearn.pipeline import FeatureUnion, Pipeline
-from sklearn.preprocessing import OrdinalEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OrdinalEncoder, StandardScaler
+from scipy import sparse
 
 from src.preprocessing.numeric import make_regression_numeric_transformer
 from src.preprocessing.policies import make_category_replacement_transformer
@@ -87,6 +89,43 @@ def make_milestone2_pipeline(
     if model_name == "hist_gradient_boosting":
         return make_hist_gradient_boosting_pipeline(**values)
     raise ValueError(f"Unsupported Milestone 2 model: {model_name}")
+
+
+def _sparse_to_dense(values):
+    return values.toarray() if sparse.issparse(values) else values
+
+
+def make_pca_pipeline(
+    model_name: str,
+    preprocessor,
+    parameters: dict | None = None,
+    *,
+    variance_to_keep: float = 0.95,
+    n_jobs: int | None = -1,
+) -> Pipeline:
+    """Build a training-fitted PCA comparison for Ridge or Random Forest."""
+    if model_name not in {"ridge", "random_forest"}:
+        raise ValueError("PCA comparison supports Ridge and Random Forest only.")
+    if not 0 < variance_to_keep < 1:
+        raise ValueError("PCA retained variance must be between zero and one.")
+    base = make_milestone2_pipeline(model_name, preprocessor, parameters, n_jobs=n_jobs)
+    return Pipeline([
+        ("preprocessor", clone(preprocessor)),
+        ("feature_scaler", StandardScaler(with_mean=False)),
+        (
+            "to_dense",
+            FunctionTransformer(
+                _sparse_to_dense,
+                accept_sparse=True,
+                feature_names_out="one-to-one",
+            ),
+        ),
+        (
+            "pca",
+            PCA(n_components=variance_to_keep, svd_solver="covariance_eigh"),
+        ),
+        ("regressor", base.named_steps["regressor"]),
+    ])
 
 
 def make_hist_gradient_boosting_pipeline(
