@@ -168,6 +168,8 @@ Run the validation comparison, PCA comparison, artifact rebuild, and saved-model
 
 The final-test command is intentionally not part of this reproduction sequence because that evaluation has already been completed and its runner blocks repetition. Full search spaces, best parameters, runtimes, metrics, and selection evidence are recorded in `outputs/regression/milestone2_validation_results.json`, `milestone2_pca_results.json`, and `milestone2_final_results.json`.
 
+The regression prediction point, leakage decisions, methodological rationale, and academic sources are documented in [`docs/feature-decisions.md`](docs/feature-decisions.md).
+
 ## Classification Baseline
 
 Untuned Logistic Regression predicts `IsCanceled` using the shared preprocessing.
