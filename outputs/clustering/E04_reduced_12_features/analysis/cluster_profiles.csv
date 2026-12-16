@@ -1,0 +1,11 @@
+Cluster,Bookings,PercentOfBookings,LeadTime,Adults,Children,ADR,TotalOfSpecialRequests,ArrivalDateMonth,Meal,Country,MarketSegment,ReservedRoomType,DepositType,CustomerType
+cluster 0,36012,45.65,73.78,2.05,0,119.07,0.95,August,BB,FRA,Online TA,A,No Deposit,Transient
+cluster 1,37839,47.96,147.96,1.67,0,86.79,0.11,October,BB,PRT,Offline TA/TO,A,No Deposit,Transient
+cluster2,5043,6.39,86.92,1.88,1.42,153.56,0.96,August,BB,PRT,Online TA,A,No Deposit,Transient
+,,,,,,,,,,,,,,
+TotalOfSpecialRequests,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+Cluster,TotalOfSpecialRequests,,,,,,,,,,,,,
+cluster 0,0.95,,,,,,,,,,,,,
+cluster 1,0.11,,,,,,,,,,,,,
+cluster2,0.96,,,,,,,,,,,,,
