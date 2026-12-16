@@ -1,26 +1,13 @@
-
+"""Logistic Regression settings and the standalone Milestone 1 runner."""
 
 import json
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
 
-import matplotlib
+from .baseline import build_pipeline
 
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    ConfusionMatrixDisplay,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
-from sklearn.pipeline import Pipeline
-
+from src.classification.evaluation import evaluate_validation
 from src.preprocessing.datasets import load_supervised_data
 from src.preprocessing.features import (
     CLASSIFICATION_CATEGORICAL_FEATURES,
@@ -29,51 +16,15 @@ from src.preprocessing.features import (
 )
 
 
-def build_baseline(preprocessor):
-    """Keep the two named steps and model settings from Abdullah's notebook."""
-    baseline = Pipeline([
-        ("preprocessor", preprocessor),
-        ("classifier", LogisticRegression(
-            C=1.0, solver="lbfgs", max_iter=1000, l1_ratio=0.0,
-        )),
-    ])
-    return baseline
-
-
-def evaluate_validation(y_validation, validation_predictions, cancellation_probabilities):
-    """Use Abdullah's class-1 metrics and accuracy derived from the matrix."""
-    validation_precision = precision_score(
-        y_validation, validation_predictions, zero_division=0,
-    )
-    validation_recall = recall_score(
-        y_validation, validation_predictions, zero_division=0,
-    )
-    validation_f1 = f1_score(
-        y_validation, validation_predictions, zero_division=0,
-    )
-    validation_confusion_matrix = confusion_matrix(
-        y_validation, validation_predictions, labels=[0, 1],
-    )
-    validation_roc_auc = roc_auc_score(y_validation, cancellation_probabilities)
-    validation_accuracy = (
-        validation_confusion_matrix[0, 0] + validation_confusion_matrix[1, 1]
-    ) / validation_confusion_matrix.sum()
-    return {
-        "accuracy": float(validation_accuracy),
-        "precision": float(validation_precision),
-        "recall": float(validation_recall),
-        "f1": float(validation_f1),
-        "roc_auc": float(validation_roc_auc),
-        "confusion_matrix": validation_confusion_matrix.tolist(),
-        "confusion_matrix_labels": [0, 1],
-        "confusion_matrix_axes": {"rows": "actual", "columns": "predicted"},
-    }
-
-
-def main():
+def run_milestone1():
     """Load, fit once, evaluate validation data, and export reproducible results."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import ConfusionMatrixDisplay
+
     data = load_supervised_data("classification")
-    baseline = build_baseline(data["preprocessor"])
+    baseline = build_pipeline(data)
 
     training_started = perf_counter()
     baseline.fit(data["X_train"], data["y_train"])
@@ -132,7 +83,7 @@ def main():
         "validation": metrics,
     }
 
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[3]
     output_folder = project_root / "outputs" / "classification"
     output_folder.mkdir(parents=True, exist_ok=True)
     metrics_path = output_folder / "validation_metrics.json"
@@ -161,7 +112,3 @@ def main():
     print(f"Metrics: {metrics_path}")
     print(f"Figure: {figure_path}")
     print("Final test partition was not evaluated.")
-
-
-if __name__ == "__main__":
-    main()
