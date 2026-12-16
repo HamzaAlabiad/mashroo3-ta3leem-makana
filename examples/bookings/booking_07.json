@@ -1,0 +1,22 @@
+{
+  "LeadTime": 120,
+  "StaysInWeekendNights": 0,
+  "StaysInWeekNights": 3,
+  "Adults": 1,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 2,
+  "PreviousBookingsNotCanceled": 1,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "September",
+  "Meal": "BB",
+  "Country": "PRT",
+  "MarketSegment": "Corporate",
+  "DistributionChannel": "Corporate",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "A",
+  "Agent": "NULL",
+  "Company": "197",
+  "CustomerType": "Transient"
+}

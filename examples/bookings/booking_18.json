@@ -1,0 +1,22 @@
+{
+  "LeadTime": 45,
+  "StaysInWeekendNights": 2,
+  "StaysInWeekNights": 0,
+  "Adults": 2,
+  "Children": 1,
+  "Babies": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 1,
+  "ArrivalDateMonth": "June",
+  "Meal": "BB",
+  "Country": "PRT",
+  "MarketSegment": "Groups",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "D",
+  "Agent": "1",
+  "Company": "NULL",
+  "CustomerType": "Transient-Party"
+}

@@ -1,0 +1,22 @@
+{
+  "LeadTime": 110,
+  "StaysInWeekendNights": 0,
+  "StaysInWeekNights": 3,
+  "Adults": 2,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 2,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "April",
+  "Meal": "BB",
+  "Country": "PRT",
+  "MarketSegment": "Offline TA/TO",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "A",
+  "Agent": "6",
+  "Company": "NULL",
+  "CustomerType": "Transient-Party"
+}

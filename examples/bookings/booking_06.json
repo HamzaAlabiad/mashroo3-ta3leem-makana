@@ -1,0 +1,22 @@
+{
+  "LeadTime": 19,
+  "StaysInWeekendNights": 0,
+  "StaysInWeekNights": 4,
+  "Adults": 1,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 8,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "May",
+  "Meal": "BB",
+  "Country": "GBR",
+  "MarketSegment": "Corporate",
+  "DistributionChannel": "Corporate",
+  "IsRepeatedGuest": 1,
+  "ReservedRoomType": "A",
+  "Agent": "NULL",
+  "Company": "153",
+  "CustomerType": "Contract"
+}

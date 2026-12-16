@@ -1,0 +1,22 @@
+{
+  "LeadTime": 51,
+  "StaysInWeekendNights": 2,
+  "StaysInWeekNights": 3,
+  "Adults": 2,
+  "Children": 2,
+  "Babies": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 2,
+  "ArrivalDateMonth": "May",
+  "Meal": "BB",
+  "Country": "ESP",
+  "MarketSegment": "Online TA",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "F",
+  "Agent": "9",
+  "Company": "NULL",
+  "CustomerType": "Transient"
+}
