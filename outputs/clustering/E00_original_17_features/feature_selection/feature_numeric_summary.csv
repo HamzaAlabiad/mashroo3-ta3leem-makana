@@ -1,0 +1,14 @@
+Feature,Missing,MostCommonValue,MostCommonPercent,Variance,MinMaxVariance
+LeadTime,0,0.0,3.65,12318.674,0.031136
+StaysInWeekendNights,0,0.0,47.47,0.773,0.003942
+StaysInWeekNights,0,2.0,33.45,2.045,0.001769
+Adults,0,2.0,73.63,0.253,0.015782
+Children,0,0.0,93.54,0.139,0.015445
+Babies,0,0.0,99.54,0.007,7.1e-05
+PreviousCancellations,0,0.0,93.18,0.173,0.000393
+PreviousBookingsNotCanceled,0,0.0,98.01,2.881,0.000556
+BookingChanges,0,0.0,87.17,0.344,0.001062
+DaysInWaitingList,0,0.0,95.64,437.672,0.002863
+ADR,0,62.0,4.55,1852.917,6.4e-05
+RequiredCarParkingSpaces,0,0.0,97.57,0.024,0.00267
+TotalOfSpecialRequests,0,0.0,60.45,0.61,0.024409

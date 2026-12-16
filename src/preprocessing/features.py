@@ -1,7 +1,7 @@
 """Milestone 1 feature configuration for OLS, logistic regression and K-Means."""
 
 PREDICTION_POINT = "Booking creation"
-CLUSTERING_OBJECTIVE = "Group bookings by party composition and stay style"
+CLUSTERING_OBJECTIVE = "Discover natural groups of full City Hotel bookings"
 
 REGRESSION_TARGET = "ADR"
 CLASSIFICATION_TARGET = "IsCanceled"
@@ -42,12 +42,21 @@ CLUSTERING_NUMERIC_FEATURES = [
     "StaysInWeekNights",
     "Adults",
     "Children",
-    "Babies",
+    "PreviousCancellations",
+    "BookingChanges",
+    "ADR",
+    "TotalOfSpecialRequests",
 ]
 
 CLUSTERING_CATEGORICAL_FEATURES = [
+    "ArrivalDateMonth",
     "Meal",
+    "Country",
+    "MarketSegment",
+    "DistributionChannel",
     "ReservedRoomType",
+    "DepositType",
+    "CustomerType",
 ]
 
 REGRESSION_FEATURES = REGRESSION_NUMERIC_FEATURES + REGRESSION_CATEGORICAL_FEATURES
