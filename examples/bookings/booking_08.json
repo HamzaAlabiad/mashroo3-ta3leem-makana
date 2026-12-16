@@ -1,0 +1,22 @@
+{
+  "LeadTime": 38,
+  "StaysInWeekendNights": 0,
+  "StaysInWeekNights": 2,
+  "Adults": 1,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 1,
+  "TotalOfSpecialRequests": 1,
+  "ArrivalDateMonth": "March",
+  "Meal": "BB",
+  "Country": "PRT",
+  "MarketSegment": "Corporate",
+  "DistributionChannel": "Corporate",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "A",
+  "Agent": null,
+  "Company": null,
+  "CustomerType": "Transient"
+}

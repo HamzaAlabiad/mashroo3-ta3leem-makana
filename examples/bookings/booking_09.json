@@ -1,0 +1,22 @@
+{
+  "LeadTime": 145,
+  "StaysInWeekendNights": 2,
+  "StaysInWeekNights": 3,
+  "Adults": 2,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "July",
+  "Meal": "BB",
+  "Country": "FRA",
+  "MarketSegment": "Online TA",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "A",
+  "Agent": "9",
+  "Company": "NULL",
+  "CustomerType": "Transient"
+}

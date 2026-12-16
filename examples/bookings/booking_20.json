@@ -1,0 +1,19 @@
+{
+  "LeadTime": 165,
+  "StaysInWeekendNights": 1,
+  "StaysInWeekNights": 2,
+  "Adults": 2,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 2,
+  "PreviousBookingsNotCanceled": 1,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "September",
+  "Meal": "BB",
+  "MarketSegment": "Groups",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "A",
+  "CustomerType": "Transient-Party"
+}

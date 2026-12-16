@@ -1,0 +1,19 @@
+{
+  "LeadTime": 93,
+  "StaysInWeekendNights": 2,
+  "StaysInWeekNights": 4,
+  "Adults": 2,
+  "Babies": 1,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "August",
+  "Meal": "BB",
+  "Country": "PRT",
+  "MarketSegment": "Direct",
+  "DistributionChannel": "Direct",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "F",
+  "CustomerType": "Transient"
+}

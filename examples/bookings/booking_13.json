@@ -1,0 +1,22 @@
+{
+  "LeadTime": 56,
+  "StaysInWeekendNights": 2,
+  "StaysInWeekNights": 1,
+  "Adults": 2,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "October",
+  "Meal": "HB",
+  "Country": "FRA",
+  "MarketSegment": "Offline TA/TO",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "A",
+  "Agent": "6",
+  "Company": "NULL",
+  "CustomerType": "Transient"
+}

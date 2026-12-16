@@ -1,0 +1,22 @@
+{
+  "LeadTime": 205,
+  "StaysInWeekendNights": 0,
+  "StaysInWeekNights": 2,
+  "Adults": 2,
+  "Children": null,
+  "Babies": 0,
+  "PreviousCancellations": 3,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "June",
+  "Meal": "BB",
+  "Country": "GBR",
+  "MarketSegment": "Online TA",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "D",
+  "Agent": "9",
+  "Company": "NULL",
+  "CustomerType": "Transient"
+}

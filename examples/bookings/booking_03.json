@@ -1,0 +1,22 @@
+{
+  "LeadTime": 13,
+  "StaysInWeekendNights": 0,
+  "StaysInWeekNights": 2,
+  "Adults": 1,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 5,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 2,
+  "ArrivalDateMonth": "October",
+  "Meal": "BB",
+  "Country": "PRT",
+  "MarketSegment": "Direct",
+  "DistributionChannel": "Direct",
+  "IsRepeatedGuest": 1,
+  "ReservedRoomType": "A",
+  "Agent": "NULL",
+  "Company": "NULL",
+  "CustomerType": "Transient"
+}

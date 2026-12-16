@@ -1,0 +1,21 @@
+{
+  "LeadTime": 10,
+  "StaysInWeekendNights": 0,
+  "StaysInWeekNights": 1,
+  "Adults": 1,
+  "Children": 0,
+  "Babies": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 0,
+  "RequiredCarParkingSpaces": 0,
+  "TotalOfSpecialRequests": 0,
+  "ArrivalDateMonth": "December",
+  "Meal": "SC",
+  "MarketSegment": "Offline TA/TO",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "ReservedRoomType": "A",
+  "Agent": "6",
+  "Company": "NULL",
+  "CustomerType": "Transient"
+}
