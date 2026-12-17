@@ -1,0 +1,71 @@
+import pandas as pd
+
+from src.preprocessing.datasets import load_clustering_data
+from src.preprocessing.features import CLUSTERING_NUMERIC_FEATURES
+from src.preprocessing.policies import apply_category_replacements
+
+from src.clustering.config import (
+    REMOVED_FEATURES, EXCLUDED_BOOKINGS, PROJECT_ROOT
+)
+
+
+# Load data
+X = load_clustering_data()["X"]
+
+X = X.drop(columns=REMOVED_FEATURES, index=EXCLUDED_BOOKINGS)
+X = apply_category_replacements(X)
+
+numeric = [f for f in X.columns if f in CLUSTERING_NUMERIC_FEATURES]
+categorical = [f for f in X.columns if f not in numeric]
+
+
+# Retrieve the actual sample
+folder = PROJECT_ROOT / "outputs/clustering/Agglomerative_12_features"
+
+assignments = pd.read_csv(
+    folder / "tuned/agglomerative_tuned_assignments.csv"
+)
+
+sample = X.loc[assignments["RowId"]]
+
+
+# Compare numerical features
+numerical_results = pd.DataFrame({
+    "FullMean": X[numeric].mean(),
+    "SampleMean": sample[numeric].mean(),
+    "FullSTD": X[numeric].std(),
+    "SampleSTD": sample[numeric].std()
+})
+
+
+# Compare categorical features
+results = []
+
+for feature in categorical:
+
+    full = X[feature].value_counts(normalize=True) * 100
+    sampled = sample[feature].value_counts(normalize=True) * 100
+
+    difference = full.subtract(sampled, fill_value=0).abs()
+
+    results.append({
+        "Feature": feature,
+        "MaxDifference": difference.max()
+    })
+
+categorical_results = pd.DataFrame(results)
+
+
+# Save results
+with pd.ExcelWriter(folder / "analysis/sampling_analysis.xlsx") as writer:
+
+    numerical_results.round(3).to_excel(
+        writer, sheet_name="Numerical"
+    )
+
+    categorical_results.round(3).to_excel(
+        writer, sheet_name="Categorical", index=False
+    )
+
+print(numerical_results.round(3))
+print(categorical_results.round(3))
