@@ -48,10 +48,12 @@ candidates = apply_category_replacements(candidates)
 
 # Put numerical columns on a 0-to-1 scale for an additional variance comparison.
 normalized = MinMaxScaler().fit_transform(candidates[NUMERIC_CANDIDATES])
+# Scaled variance lets us compare numerical features with different units.
 normalized_variance = pd.DataFrame(
     normalized, columns=NUMERIC_CANDIDATES
 ).var()
 
+# Record missingness, dominant values, and spread to spot weak numeric candidates.
 numeric_rows = []
 for feature in NUMERIC_CANDIDATES:
     values = candidates[feature].dropna()
@@ -65,6 +67,7 @@ for feature in NUMERIC_CANDIDATES:
         "MinMaxVariance": round(normalized_variance[feature], 6),
     })
 
+# Dominant-category percentages reveal columns with little variation.
 categorical_rows = []
 for feature in CATEGORICAL_CANDIDATES:
     values = candidates[feature].dropna()

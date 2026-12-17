@@ -18,6 +18,7 @@ from src.preprocessing.features import (
 # The shared loader applies the existing row rules and selects our 17 features.
 data = load_clustering_data()
 X = data["X"]
+# Fit the shared preprocessing so numeric and categorical features can be clustered together.
 processed = data["preprocessor"].fit_transform(X)
 
 # K=2 is the smallest useful number of clusters; we will compare other K values later.
@@ -26,10 +27,12 @@ start = perf_counter()
 labels = kmeans.fit_predict(processed)
 fit_seconds = perf_counter() - start
 
+# A fixed random seed makes this sample reproducible across runs.
 # Silhouette compares pairs of bookings, so use a larger fixed sample.
 sample_ids = np.random.default_rng(42).choice(len(X), size=5000, replace=False)
 silhouette = silhouette_score(processed[sample_ids], labels[sample_ids])
 
+# Lower Davies-Bouldin scores indicate more compact, separated clusters.
 # Davies-Bouldin is cheaper, so evaluate all eligible bookings.
 if hasattr(processed, "toarray"):
     dense_processed = processed.toarray()
@@ -47,6 +50,7 @@ for feature in CLUSTERING_CATEGORICAL_FEATURES:
     profile[feature] = bookings.groupby("Cluster")[feature].agg(
         lambda values: values.value_counts().idxmax()
     )
+# Normalize by cluster to compare room-type percentages despite different cluster sizes.
 room_percent = pd.crosstab(
     bookings["Cluster"], bookings["ReservedRoomType"], normalize="index"
 ).mul(100).round(2)
@@ -55,6 +59,7 @@ output_dir = Path(__file__).resolve().parents[2] / "outputs" / "clustering"
 output_dir.mkdir(parents=True, exist_ok=True)
 profile.to_csv(output_dir / "kmeans_cluster_profiles.csv")
 room_percent.to_csv(output_dir / "kmeans_room_distribution.csv")
+# Keep original row IDs alongside labels for later booking-level analysis.
 pd.DataFrame({"RowId": X.index, "Cluster": labels}).to_csv(
     output_dir / "kmeans_baseline_assignments.csv", index=False
 )

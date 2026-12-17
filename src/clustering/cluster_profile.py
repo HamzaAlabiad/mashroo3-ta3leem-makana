@@ -44,6 +44,7 @@ selected_features = pd.read_csv(
     TUNED_DIR / "selected_features.csv"
 )
 
+# Check feature order and row IDs before attaching saved labels to source bookings.
 if X.columns.tolist() != selected_features["Feature"].tolist():
     raise ValueError("Selected features do not match the tuning experiment")
 
@@ -53,6 +54,7 @@ if not X.index.equals(pd.Index(assignments["RowId"])):
 bookings = X.copy()
 bookings["Cluster"] = assignments["Cluster"].to_numpy()
 
+# Describe each cluster with its size, numeric means, and most frequent categories.
 # Cluster profiles
 sizes = bookings.groupby("Cluster").size()
 
@@ -66,10 +68,12 @@ profile = profile.join(
 )
 
 for feature in categorical_features:
+    # The mode gives a simple representative category for each cluster.
     profile[feature] = bookings.groupby("Cluster")[feature].agg(
         lambda values: values.value_counts().idxmax()
     )
 
+# Compare between-cluster variation with total variation; larger ratios show clearer separation.
 # Numerical separation ratios
 numeric_results = []
 
@@ -85,6 +89,7 @@ for feature in numeric_features:
         sizes * (cluster_means - overall_mean) ** 2
     ).sum()
 
+    # Use zero when a feature has no variation, avoiding division by zero.
     ratio = between_variation / total_variation if total_variation > 0 else 0
 
     numeric_results.append({
@@ -99,6 +104,7 @@ numeric_summary = numeric_summary.sort_values(
     "SeparationRatio", ascending=False
 )
 
+# Compare each category's percentage across clusters to find distinguishing values.
 # Categorical analysis
 category_results = []
 categorical_results = []
@@ -111,6 +117,7 @@ for feature in categorical_features:
         normalize="index"
     ) * 100
 
+    # The largest minus smallest cluster percentage measures category contrast.
     differences = percentages.max() - percentages.min()
 
     for category in percentages.columns:

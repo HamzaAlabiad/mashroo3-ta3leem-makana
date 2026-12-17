@@ -9,6 +9,7 @@ from src.clustering.config import (
 )
 
 
+# Use the same reduced features and excluded row as the agglomerative experiment.
 # Load data
 X = load_clustering_data()["X"]
 
@@ -26,9 +27,11 @@ assignments = pd.read_csv(
     folder / "tuned/agglomerative_tuned_assignments.csv"
 )
 
+# Saved RowId values recover the exact bookings used during tuning.
 sample = X.loc[assignments["RowId"]]
 
 
+# Compare means and spread to see whether the sample resembles all eligible bookings.
 # Compare numerical features
 numerical_results = pd.DataFrame({
     "FullMean": X[numeric].mean(),
@@ -46,6 +49,7 @@ for feature in categorical:
     full = X[feature].value_counts(normalize=True) * 100
     sampled = sample[feature].value_counts(normalize=True) * 100
 
+    # Measure the largest change in category percentage across full and sampled data.
     difference = full.subtract(sampled, fill_value=0).abs()
 
     results.append({

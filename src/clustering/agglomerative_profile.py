@@ -27,6 +27,7 @@ OUTPUT_DIR = (
 
 TUNED_DIR = OUTPUT_DIR / "tuned"
 
+# Choose baseline or tuned assignments and the matching report folder.
 if PROFILE_STAGE == "baseline":
     ASSIGNMENTS_FILE = OUTPUT_DIR / "baseline" / "baseline_assignments.csv"
     ANALYSIS_DIR = OUTPUT_DIR / "baseline" / "analysis"
@@ -61,17 +62,20 @@ selected_features = pd.read_csv(
     TUNED_DIR / "selected_features.csv"
 )
 
+# Verify feature order and unique row IDs before joining labels to bookings.
 if X.columns.tolist() != selected_features["Feature"].tolist():
     raise ValueError("Selected features do not match the tuning experiment")
 
 if not assignments["RowId"].is_unique:
     raise ValueError("Duplicate booking assignments")
 
+# Select exactly the sampled source bookings in saved assignment order.
 bookings = X.loc[assignments["RowId"]].copy()
 
 bookings["Cluster"] = assignments["Cluster"].to_numpy()
 
 
+# Summarize cluster sizes, numeric means, and most frequent categories.
 # Cluster profiles
 sizes = bookings.groupby("Cluster").size()
 
@@ -90,6 +94,7 @@ for feature in categorical_features:
     )
 
 
+# Compare between-cluster variation with total variation; larger ratios show clearer separation.
 # Numerical separation ratios
 numeric_results = []
 
@@ -106,6 +111,7 @@ for feature in numeric_features:
         sizes * (cluster_means - overall_mean) ** 2
     ).sum()
 
+    # Use zero when a feature has no variation, avoiding division by zero.
     ratio = between_variation / total_variation if total_variation > 0 else 0
 
     numeric_results.append({
@@ -122,6 +128,7 @@ numeric_summary = numeric_summary.sort_values(
 )
 
 
+# Compare each category's percentage across clusters to find distinguishing values.
 # Categorical analysis
 category_results = []
 categorical_results = []
@@ -134,6 +141,7 @@ for feature in categorical_features:
         normalize="index"
     ) * 100
 
+    # The largest minus smallest cluster percentage measures category contrast.
     differences = percentages.max() - percentages.min()
 
     for category in percentages.columns:

@@ -1,0 +1,2 @@
+Algorithm,Epsilon,MinSamples,Bookings,Clusters,NoisePoints,NoisePercentage,Silhouette,Davies_Bouldin,EvaluationBookings,FitSeconds
+DBSCAN,0.5,5,78894,2392,33810,42.85496995969275,0.5613477403217875,0.4659052158919022,2804,143.92

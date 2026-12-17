@@ -43,6 +43,7 @@ X = apply_category_replacements(X)
 
 
 # Scale and encode the data
+# Standardize numeric values and one-hot encode categories before distance-based clustering.
 preprocessor = ColumnTransformer([
     ("numeric", StandardScaler(), numeric_features),
     ("categorical", OneHotEncoder(handle_unknown="ignore"),
@@ -59,10 +60,12 @@ sample_ids = np.random.default_rng(RANDOM_STATE).choice(
 
 X_sample = X_processed[sample_ids]
 
+# Convert sparse one-hot output to the dense array required by these later steps.
 if hasattr(X_sample, "toarray"):
     X_sample = X_sample.toarray()
 
 
+# Ward linkage merges groups to limit within-cluster variance; K=2 gives a baseline.
 # Agglomerative baseline
 model = AgglomerativeClustering(
     n_clusters=2,
@@ -77,6 +80,7 @@ labels = model.fit_predict(X_sample)
 fit_seconds = perf_counter() - start
 
 
+# Silhouette rewards separation; Davies-Bouldin is better when lower.
 # Evaluation
 silhouette = silhouette_score(X_sample, labels)
 davies_bouldin = davies_bouldin_score(X_sample, labels)
@@ -104,6 +108,7 @@ results = pd.DataFrame([{
 
 results.to_csv(output_dir / "baseline_metrics.csv", index=False)
 
+# Save original row IDs so sample labels can be matched to bookings later.
 pd.DataFrame({
     "RowId": X.index[sample_ids],
     "Cluster": labels

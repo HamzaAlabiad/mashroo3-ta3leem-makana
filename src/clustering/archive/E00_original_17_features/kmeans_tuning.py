@@ -51,13 +51,16 @@ else:
 results = []
 best_silhouette = -1
 
+# Fit every K on the same data; 2 through 14 are the candidate cluster counts.
 for k in range(2, 15):
     model = KMeans(n_clusters=k, random_state=42, n_init=10)
     start = perf_counter()
     labels = model.fit_predict(processed)
     fit_seconds = perf_counter() - start
 
+    # Score a fixed sample because silhouette compares many booking pairs; higher is better.
     silhouette = silhouette_score(processed[sample_ids], labels[sample_ids])
+    # Score all bookings for compactness and separation; lower is better.
     davies_bouldin = davies_bouldin_score(dense_processed, labels)
     smallest_cluster = np.bincount(labels).min()
 
@@ -72,6 +75,7 @@ for k in range(2, 15):
         "DaviesBouldinBookings": len(X),
     })
 
+    # Keep the K with the highest sampled silhouette score.
     if silhouette > best_silhouette:
         best_silhouette = silhouette
         best_k = k
@@ -94,6 +98,7 @@ with pd.ExcelWriter(output_dir / "kmeans_tuning_results.xlsx") as writer:
     for sheet in writer.sheets.values():
         for column in sheet.columns:
             sheet.column_dimensions[column[0].column_letter].width = 24
+# Save original booking IDs so profiles can match labels back to source rows.
 pd.DataFrame({"RowId": X.index, "Cluster": best_labels}).to_csv(
     output_dir / "kmeans_tuned_assignments.csv", index=False
 )

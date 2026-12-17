@@ -1,5 +1,6 @@
 from time import perf_counter
 
+import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -52,6 +53,7 @@ categorical_features = [
 # Scale numerical features and encode categorical features
 X = apply_category_replacements(X)
 
+# Standardize numeric values and one-hot encode categories before distance-based clustering.
 preprocessor = ColumnTransformer([
     ("numeric", StandardScaler(), numeric_features),
     ("categorical", OneHotEncoder(handle_unknown="ignore"),
@@ -68,6 +70,7 @@ sample_ids = np.random.default_rng(RANDOM_STATE).choice(
 
 X_sample = X_processed[sample_ids]
 
+# Convert sparse one-hot output to the dense array required by these later steps.
 if hasattr(X_sample, "toarray"):
     X_sample = X_sample.toarray()
 
@@ -80,6 +83,7 @@ print("Number of features:", X.shape[1])
 results = []
 best_silhouette = -1
 
+# Require every chosen cluster to contain at least 1% of the sample.
 minimum_cluster_size = SAMPLE_SIZE * 0.01
 
 for k in range(2, 8):
@@ -88,6 +92,7 @@ for k in range(2, 8):
 
         for metric in ["euclidean", "manhattan"]:
 
+            # Ward linkage only supports Euclidean distance, so skip the invalid pair.
             if linkage == "ward" and metric == "manhattan":
                 continue
 
@@ -95,6 +100,7 @@ for k in range(2, 8):
                 n_clusters=k,
                 linkage=linkage,
                 metric=metric,
+                # Retain merge distances and the full tree for the dendrogram later.
                 compute_distances=True,
                 compute_full_tree=True
             )
@@ -107,9 +113,7 @@ for k in range(2, 8):
 
             silhouette = silhouette_score(X_sample, labels)
 
-            davies_bouldin = davies_bouldin_score(
-                X_sample, labels
-            )
+            davies_bouldin = davies_bouldin_score(X_sample, labels)
 
             smallest_cluster = np.bincount(labels).min()
 
@@ -123,6 +127,7 @@ for k in range(2, 8):
                 "FitSeconds": round(fit_seconds, 2)
             })
 
+            # Select the highest silhouette among configurations with sufficiently large clusters.
             if (
                 silhouette > best_silhouette
                 and smallest_cluster >= minimum_cluster_size
@@ -161,31 +166,28 @@ comparison["SelectedConfiguration"] = (
 )
 
 comparison.to_csv(
-    TUNED_DIR / "agglomerative_tuning_results.csv",
-    index=False
+    TUNED_DIR / "agglomerative_tuning_results.csv", index=False
 )
 
 comparison.to_excel(
-    TUNED_DIR / "agglomerative_tuning_results.xlsx",
-    index=False
+    TUNED_DIR / "agglomerative_tuning_results.xlsx", index=False
 )
 
 pd.DataFrame({
     "RowId": X.index[sample_ids],
     "Cluster": best_labels
 }).to_csv(
-    TUNED_DIR / "agglomerative_tuned_assignments.csv",
-    index=False
+    TUNED_DIR / "agglomerative_tuned_assignments.csv", index=False
 )
 
 pd.DataFrame({
     "Feature": X.columns
 }).to_csv(
-    TUNED_DIR / "selected_features.csv",
-    index=False
+    TUNED_DIR / "selected_features.csv", index=False
 )
 
 
+# PCA reduces the processed features to two axes for plotting, not model fitting.
 # PCA visualization
 pca = PCA(n_components=2, random_state=RANDOM_STATE)
 
@@ -207,8 +209,7 @@ plt.title(f"Agglomerative Clustering (K={best_k})")
 plt.legend()
 
 plt.savefig(
-    TUNED_DIR / "agglomerative_tuned_pca_plot.png",
-    dpi=150
+    TUNED_DIR / "agglomerative_tuned_pca_plot.png", dpi=150
 )
 
 plt.close()
@@ -219,11 +220,11 @@ pd.DataFrame({
     "PC1": X_pca[:, 0],
     "PC2": X_pca[:, 1]
 }).to_csv(
-    TUNED_DIR / "agglomerative_tuned_pca_points.csv",
-    index=False
+    TUNED_DIR / "agglomerative_tuned_pca_points.csv", index=False
 )
 
 
+# A leaf represents one booking; an internal node contains both child groups.
 # Count bookings in each merged cluster
 counts = np.zeros(len(best_model.children_))
 
@@ -239,6 +240,7 @@ for i, children in enumerate(best_model.children_):
             counts[i] += counts[child - n_samples]
 
 
+# SciPy's dendrogram needs child IDs, merge distances, and group sizes together.
 # Prepare the linkage matrix
 linkage_matrix = np.column_stack([
     best_model.children_,
@@ -251,6 +253,7 @@ linkage_matrix = np.column_stack([
 lower_distance = best_model.distances_[-best_k]
 upper_distance = best_model.distances_[-best_k + 1]
 
+# Place the cut between the final merges that separate the selected number of clusters.
 cut_height = (lower_distance + upper_distance) / 2
 
 plt.figure(figsize=(12, 6))
@@ -284,11 +287,19 @@ plt.title(
 plt.tight_layout()
 
 plt.savefig(
-    TUNED_DIR / "agglomerative_dendrogram.png",
-    dpi=150
+    TUNED_DIR / "agglomerative_dendrogram.png", dpi=150
 )
 
 plt.close()
+
+
+# Store the fitted tree and PCA so saved results can be inspected later.
+# Save artifacts
+ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "clustering"
+ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+
+joblib.dump(best_model, ARTIFACTS_DIR / "agglomerative_model.joblib")
+joblib.dump(pca, ARTIFACTS_DIR / "agglomerative_pca.joblib")
 
 
 # Display best configuration
@@ -304,3 +315,4 @@ print("PC2 variance:", pca.explained_variance_ratio_[1])
 print("Total explained variance:", pca.explained_variance_ratio_.sum())
 
 print("Results saved in:", TUNED_DIR)
+print("Artifacts saved in:", ARTIFACTS_DIR)

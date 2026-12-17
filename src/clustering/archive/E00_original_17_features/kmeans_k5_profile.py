@@ -5,6 +5,7 @@ import sys
 
 import pandas as pd
 
+# Support direct execution by adding the project root to Python's import path.
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -26,6 +27,7 @@ if not X.index.equals(pd.Index(assignments["RowId"])):
 if assignments["Cluster"].nunique() != 5:
     raise ValueError("The saved assignments are not from a K=5 run.")
 
+# Use readable category names when interpreting the saved clusters.
 bookings = apply_category_replacements(X)
 bookings["Cluster"] = assignments["Cluster"].to_numpy()
 
@@ -46,6 +48,7 @@ for feature in CLUSTERING_CATEGORICAL_FEATURES:
 category_tables = []
 for feature in CLUSTERING_CATEGORICAL_FEATURES:
     counts = bookings.groupby(["Cluster", feature]).size().reset_index(name="Bookings")
+    # Percentages within each cluster remain comparable when cluster sizes differ.
     counts["PercentInCluster"] = (
         100 * counts["Bookings"] / counts.groupby("Cluster")["Bookings"].transform("sum")
     ).round(2)
@@ -66,6 +69,7 @@ for feature in CLUSTERING_NUMERIC_FEATURES:
 
     total_variation = ((values - overall_mean) ** 2).sum()
     between_variation = (sizes * (cluster_means - overall_mean) ** 2).sum()
+    # A larger between-cluster share of total variation means stronger numeric separation.
     separation = between_variation / total_variation if total_variation else 0
 
     feature_results.append({
