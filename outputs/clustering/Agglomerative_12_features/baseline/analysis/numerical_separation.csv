@@ -1,0 +1,6 @@
+Feature,SeparationRatio,Decision
+Children,0.8518828006043414,Retain
+ADR,0.136262512242143,Investigate removal
+TotalOfSpecialRequests,0.02391806918745953,Investigate removal
+LeadTime,0.00412444537482653,Investigate removal
+Adults,0.0003017910139624647,Investigate removal

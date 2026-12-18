@@ -1,0 +1,6 @@
+Cluster,Bookings,PercentOfBookings,LeadTime,StaysInWeekendNights,StaysInWeekNights,Adults,Children,PreviousCancellations,BookingChanges,ADR,TotalOfSpecialRequests,ArrivalDateMonth,Meal,Country,MarketSegment,DistributionChannel,ReservedRoomType,DepositType,CustomerType
+0,4845,6.14,86.32,0.94,2.4,1.88,1.44,0.0,0.2,155.35,0.95,August,BB,PRT,Online TA,TA/TO,A,No Deposit,Transient
+1,29715,37.66,86.68,1.05,2.65,2.11,0.0,0.01,0.08,119.38,1.0,August,BB,FRA,Online TA,TA/TO,A,No Deposit,Transient
+2,28640,36.3,58.03,0.61,1.72,1.56,0.0,0.04,0.12,91.77,0.18,October,BB,PRT,Offline TA/TO,TA/TO,A,No Deposit,Transient
+3,2847,3.61,99.43,0.91,2.52,1.81,0.08,0.01,2.49,111.37,0.76,August,BB,PRT,Online TA,TA/TO,A,No Deposit,Transient
+4,12848,16.28,292.24,0.56,2.01,1.93,0.0,0.38,0.05,86.11,0.12,September,BB,PRT,Groups,TA/TO,A,Non Refund,Transient

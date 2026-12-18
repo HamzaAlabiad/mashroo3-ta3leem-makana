@@ -1,0 +1,8 @@
+Feature,MaxDifference,RelevantCategories,Decision
+ReservedRoomType,77.61464783281734,5,Retain
+MarketSegment,34.203270123839005,3,Retain
+Country,25.507933436532507,1,Retain
+CustomerType,18.875773993808053,2,Retain
+DepositType,16.344572368421055,2,Retain
+Meal,14.197948916408663,2,Retain
+ArrivalDateMonth,7.074787151702788,0,Investigate removal

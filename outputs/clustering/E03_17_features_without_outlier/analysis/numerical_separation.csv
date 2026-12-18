@@ -1,0 +1,10 @@
+Feature,SeparationRatio,Decision
+Children,0.87289886,Retain
+TotalOfSpecialRequests,0.261012404,Retain
+ADR,0.258214387,Retain
+Adults,0.137264591,Investigate removal
+LeadTime,0.092283301,Investigate removal
+StaysInWeekendNights,0.050844725,Investigate removal
+StaysInWeekNights,0.047404481,Investigate removal
+PreviousCancellations,0.03474663,Investigate removal
+BookingChanges,0.005395776,Investigate removal

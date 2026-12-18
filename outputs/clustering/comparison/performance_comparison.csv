@@ -1,0 +1,4 @@
+Algorithm,Bookings,Clusters,Silhouette,Davies_Bouldin,SmallestCluster,LargestCluster
+KMeans,4936,3,0.142202529,2.027136742,312,2411
+Agglomerative,4936,2,0.437597541,0.83936284,104,4832
+DBSCAN,4936,2,0.441138803,0.829502598,105,4831

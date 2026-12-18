@@ -1,0 +1,11 @@
+Feature,Missing,MostCommonCategory,MostCommonPercent
+ArrivalDateMonth,0,August,11.34
+Meal,0,BB,78.64
+Country,0,PRT,38.83
+MarketSegment,0,Online TA,48.9
+DistributionChannel,0,TA/TO,87.03
+IsRepeatedGuest,0,0,97.68
+ReservedRoomType,0,A,78.93
+AssignedRoomType,0,A,72.05
+DepositType,0,No Deposit,83.66
+CustomerType,0,Transient,74.83
