@@ -2,20 +2,17 @@
 
 from __future__ import annotations
 
+from scipy import sparse
 from sklearn.base import clone
-from sklearn.compose import ColumnTransformer
+from sklearn.decomposition import PCA
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
-from sklearn.decomposition import PCA
-from sklearn.pipeline import FeatureUnion, Pipeline
-from sklearn.preprocessing import FunctionTransformer, OrdinalEncoder, StandardScaler
-from scipy import sparse
-
-from src.preprocessing.numeric import make_regression_numeric_transformer
-from src.preprocessing.policies import make_category_replacement_transformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
 from .constants import CATEGORICAL_FEATURES, NUMERIC_FEATURES
+from .hist_gradient_boosting import make_hist_gradient_boosting_preprocessor
 
 
 def make_ols_pipeline(preprocessor) -> Pipeline:
@@ -80,19 +77,21 @@ def make_milestone2_pipeline(
     n_jobs: int | None = -1,
 ) -> Pipeline:
     """Rebuild one approved Milestone 2 candidate from recorded parameters."""
-    values = dict(parameters or {})
+    model_parameters = dict(parameters or {})
     if model_name == "ridge":
-        return make_ridge_pipeline(preprocessor, **values)
+        return make_ridge_pipeline(preprocessor, **model_parameters)
     if model_name == "random_forest":
-        values.setdefault("n_jobs", n_jobs)
-        return make_random_forest_pipeline(preprocessor, **values)
+        model_parameters.setdefault("n_jobs", n_jobs)
+        return make_random_forest_pipeline(preprocessor, **model_parameters)
     if model_name == "hist_gradient_boosting":
-        return make_hist_gradient_boosting_pipeline(**values)
+        return make_hist_gradient_boosting_pipeline(**model_parameters)
     raise ValueError(f"Unsupported Milestone 2 model: {model_name}")
 
 
 def _sparse_to_dense(values):
-    return values.toarray() if sparse.issparse(values) else values
+    if sparse.issparse(values):
+        return values.toarray()
+    return values
 
 
 def make_pca_pipeline(
@@ -108,7 +107,9 @@ def make_pca_pipeline(
         raise ValueError("PCA comparison supports Ridge and Random Forest only.")
     if not 0 < variance_to_keep < 1:
         raise ValueError("PCA retained variance must be between zero and one.")
-    base = make_milestone2_pipeline(model_name, preprocessor, parameters, n_jobs=n_jobs)
+    original_pipeline = make_milestone2_pipeline(
+        model_name, preprocessor, parameters, n_jobs=n_jobs,
+    )
     return Pipeline([
         ("preprocessor", clone(preprocessor)),
         ("feature_scaler", StandardScaler(with_mean=False)),
@@ -124,7 +125,7 @@ def make_pca_pipeline(
             "pca",
             PCA(n_components=variance_to_keep, svd_solver="covariance_eigh"),
         ),
-        ("regressor", base.named_steps["regressor"]),
+        ("regressor", original_pipeline.named_steps["regressor"]),
     ])
 
 
@@ -136,32 +137,9 @@ def make_hist_gradient_boosting_pipeline(
     min_samples_leaf: int = 20,
     l2_regularization: float = 0.0,
 ) -> Pipeline:
-    """Dense/native-categorical Milestone 2 factory.
-
-    HistGradientBoosting does not consume the team's sparse one-hot output.
-    This alternative retains the category-replacement and Children-imputation
-    policies while ordinal-encoding nominal categories and declaring them as
-    categorical to the estimator.
-    """
-    encoder = OrdinalEncoder(
-        handle_unknown="use_encoded_value",
-        unknown_value=-1,
-        dtype=float,
-    )
-    categorical = ColumnTransformer(
-        [("categorical", encoder, list(CATEGORICAL_FEATURES))],
-        remainder="drop",
-    )
-    preprocessor = Pipeline([
-        ("category_rules", make_category_replacement_transformer()),
-        (
-            "features",
-            FeatureUnion([
-                ("numeric", make_regression_numeric_transformer()),
-                ("categorical", categorical),
-            ]),
-        ),
-    ])
+    """Build a dense pipeline with native categorical splits."""
+    preprocessor = make_hist_gradient_boosting_preprocessor()
+    # The feature union places numeric columns before categorical columns.
     categorical_mask = [False] * len(NUMERIC_FEATURES) + [True] * len(CATEGORICAL_FEATURES)
     return Pipeline([
         ("preprocessor", preprocessor),

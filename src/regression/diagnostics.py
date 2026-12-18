@@ -117,7 +117,7 @@ def extreme_diagnostics(table: pd.DataFrame) -> dict:
     total_sse = float(table["squared_error"].sum())
     top_sse = float(sorted_errors.head(cutoff)["squared_error"].sum())
     actual = table["actual_adr"]
-    return {
+    summary = {
         "rows": count,
         "actual_quantiles": {
             str(q): float(actual.quantile(q)) for q in [0, 0.5, 0.9, 0.95, 0.99, 0.999, 1]
@@ -125,11 +125,15 @@ def extreme_diagnostics(table: pd.DataFrame) -> dict:
         "zero_adr_rows": int(actual.eq(0).sum()),
         "top_1_percent_error_rows": cutoff,
         "top_1_percent_share_of_sse": float(top_sse / total_sse) if total_sse else 0.0,
-        "metrics_without_largest_actual": regression_metrics(
-            table.loc[actual.ne(actual.max()), "actual_adr"],
-            table.loc[actual.ne(actual.max()), "predicted_adr"],
-        ) if actual.ne(actual.max()).any() else None,
     }
+    remaining_rows = table.loc[actual.ne(actual.max())]
+    metrics_without_maximum = None
+    if not remaining_rows.empty:
+        metrics_without_maximum = regression_metrics(
+            remaining_rows["actual_adr"], remaining_rows["predicted_adr"],
+        )
+    summary["metrics_without_largest_actual"] = metrics_without_maximum
+    return summary
 
 
 def coefficient_table(model) -> pd.DataFrame:

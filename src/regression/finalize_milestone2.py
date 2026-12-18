@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import json
-import subprocess
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -14,12 +11,26 @@ import pandas as pd
 from src.preprocessing.datasets import load_supervised_data, load_supervised_test_data
 
 from .artifact import (
+    current_source_revision,
     file_sha256,
     load_regression_artifact,
     predict_frame,
+    read_json as _read_json,
     save_regression_artifact,
 )
-from .constants import FEATURES, PREDICTION_POINT, TARGET
+from .constants import (
+    FEATURES,
+    MILESTONE2_ARTIFACT_PATH as ARTIFACT_PATH,
+    MILESTONE2_EXAMPLE_PATH as EXAMPLE_PATH,
+    MILESTONE2_FINAL_RESULTS_PATH as FINAL_RESULTS_PATH,
+    MILESTONE2_OUTPUT_ROOT as OUTPUT_ROOT,
+    MILESTONE2_PCA_RESULTS_PATH as PCA_RESULTS_PATH,
+    MILESTONE2_VALIDATION_RESULTS_PATH as VALIDATION_RESULTS_PATH,
+    MODEL_LABELS,
+    PREDICTION_POINT,
+    PROJECT_ROOT,
+    TARGET,
+)
 from .diagnostics import (
     extreme_diagnostics,
     plot_predicted_vs_actual,
@@ -30,76 +41,15 @@ from .diagnostics import (
     write_json,
 )
 from .evaluation import regression_metrics
-from .modeling import make_milestone2_pipeline, make_pca_pipeline
-from .train_milestone2 import BASELINE_PARAMETERS
+from .model_selection import build_selected_model as _build_selected_model
+from .model_selection import freeze_selection as _freeze_selection
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-OUTPUT_ROOT = PROJECT_ROOT / "outputs" / "regression"
-VALIDATION_RESULTS_PATH = OUTPUT_ROOT / "milestone2_validation_results.json"
-PCA_RESULTS_PATH = OUTPUT_ROOT / "milestone2_pca_results.json"
-FINAL_RESULTS_PATH = OUTPUT_ROOT / "milestone2_final_results.json"
-ARTIFACT_PATH = PROJECT_ROOT / "outputs" / "artifacts" / "milestone2_final_pipeline.joblib"
-EXAMPLE_PATH = PROJECT_ROOT / "outputs" / "artifacts" / "milestone2_inference_example.json"
 PREDICTIONS_PATH = PROJECT_ROOT / "outputs" / "diagnostics" / "milestone2_final_test_predictions.csv"
-MODEL_LABELS = {
-    "ridge": "Ridge",
-    "random_forest": "Random Forest",
-    "hist_gradient_boosting": "HistGradientBoosting",
-}
-
-
-def _read_json(path: Path) -> dict:
-    with path.open(encoding="utf-8") as stream:
-        return json.load(stream)
 
 
 def _current_revision() -> str:
-    completed = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=PROJECT_ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return completed.stdout.strip()
-
-
-def _freeze_selection(validation: dict, pca: dict) -> dict:
-    if validation["experiment"]["final_test_evaluated"] or pca["experiment"]["final_test_evaluated"]:
-        raise AssertionError("Selection evidence must not contain final-test results.")
-    selected = dict(validation["selection"])
-    candidates = []
-    for row in pca["comparison"]:
-        if row["variant"] == "pca":
-            candidates.append(row)
-    if candidates:
-        best_pca = min(candidates, key=lambda row: (row["mae"], row["rmse"], -row["r2"]))
-        current = selected["validation_metrics"]
-        if (best_pca["mae"], best_pca["rmse"], -best_pca["r2"]) < (
-            current["mae"], current["rmse"], -current["r2"],
-        ):
-            selected = {
-                "criterion": "lowest validation MAE across tuned/baseline and PCA candidates",
-                "model": best_pca["model"],
-                "variant": "pca",
-                "parameters": BASELINE_PARAMETERS[best_pca["model"]],
-                "validation_metrics": {
-                    metric: best_pca[metric] for metric in ["mae", "mse", "rmse", "r2"]
-                },
-            }
-    selected["frozen_before_test"] = True
-    return selected
-
-
-def _build_selected_model(selection: dict, preprocessor):
-    if selection["variant"] == "pca":
-        return make_pca_pipeline(
-            selection["model"], preprocessor, selection["parameters"],
-        )
-    return make_milestone2_pipeline(
-        selection["model"], preprocessor, selection["parameters"],
-    )
+    return current_source_revision(PROJECT_ROOT)
 
 
 def run_final_evaluation(*, confirm_final_test: bool = False) -> dict:
@@ -109,35 +59,36 @@ def run_final_evaluation(*, confirm_final_test: bool = False) -> dict:
         raise FileExistsError(
             "Final-test results already exist; repeated evaluation is intentionally blocked."
         )
-    validation = _read_json(VALIDATION_RESULTS_PATH)
-    pca = _read_json(PCA_RESULTS_PATH)
-    selection = _freeze_selection(validation, pca)
+    validation_results = _read_json(VALIDATION_RESULTS_PATH)
+    pca_results = _read_json(PCA_RESULTS_PATH)
+    selection = _freeze_selection(validation_results, pca_results)
     revision = _current_revision()
 
     development = load_supervised_data("regression")
-    final = load_supervised_test_data("regression")
-    x_development = pd.concat(
+    final_test = load_supervised_test_data("regression")
+    development_features = pd.concat(
         [development["X_train"], development["X_validation"]], axis=0,
     )
-    y_development = pd.concat(
+    development_adr = pd.concat(
         [development["y_train"], development["y_validation"]], axis=0,
     )
     development_groups = set(development["groups_train"]) | set(
         development["groups_validation"]
     )
-    if development_groups.intersection(set(final["groups_test"])):
+    if development_groups.intersection(set(final_test["groups_test"])):
         raise AssertionError("A duplicate group crosses development and final test.")
-    if tuple(x_development.columns) != FEATURES or tuple(final["X_test"].columns) != FEATURES:
+    test_features = final_test["X_test"]
+    if tuple(development_features.columns) != FEATURES or tuple(test_features.columns) != FEATURES:
         raise AssertionError("Final-evaluation feature schema changed.")
 
     model = _build_selected_model(selection, development["preprocessor"])
     fit_started = time.perf_counter()
-    model.fit(x_development, y_development)
+    model.fit(development_features, development_adr)
     fit_seconds = time.perf_counter() - fit_started
     model_label = f"Milestone 2 final {MODEL_LABELS[selection['model']]}"
     metadata = {
         "selection": selection,
-        "development_rows": int(len(x_development)),
+        "development_rows": int(len(development_features)),
         "source_revision": revision,
         "final_test_metrics_in_artifact": False,
     }
@@ -162,29 +113,30 @@ def run_final_evaluation(*, confirm_final_test: bool = False) -> dict:
     if reload_difference > 1e-12:
         raise AssertionError("Reloaded final artifact changed its prediction.")
 
-    development_predictions = np.asarray(model.predict(x_development), dtype=float)
-    test_predictions = np.asarray(model.predict(final["X_test"]), dtype=float)
-    development_metrics = regression_metrics(y_development, development_predictions)
-    test_metrics = regression_metrics(final["y_test"], test_predictions)
+    development_predictions = np.asarray(model.predict(development_features), dtype=float)
+    test_predictions = np.asarray(model.predict(test_features), dtype=float)
+    development_metrics = regression_metrics(development_adr, development_predictions)
+    test_adr = final_test["y_test"]
+    test_metrics = regression_metrics(test_adr, test_predictions)
     test_table = prediction_table(
-        final["X_test"].index,
-        final["y_test"],
+        test_features.index,
+        test_adr,
         test_predictions,
-        np.zeros(len(final["X_test"]), dtype=int),
+        np.zeros(len(test_features), dtype=int),
     ).drop(columns="is_canceled")
     write_csv(PREDICTIONS_PATH, test_table)
     plot_predicted_vs_actual(
-        final["y_test"], test_predictions, "final test",
+        test_adr, test_predictions, "final test",
         OUTPUT_ROOT / "milestone2_final_predicted_vs_actual.png",
         model_label=MODEL_LABELS[selection["model"]],
     )
     plot_residuals(
-        final["y_test"], test_predictions, "final test",
+        test_adr, test_predictions, "final test",
         OUTPUT_ROOT / "milestone2_final_residuals.png",
         model_label=MODEL_LABELS[selection["model"]],
     )
     plot_residual_distribution(
-        final["y_test"],
+        test_adr,
         test_predictions,
         OUTPUT_ROOT / "milestone2_final_residual_distribution.png",
         partition="final test",
@@ -201,8 +153,8 @@ def run_final_evaluation(*, confirm_final_test: bool = False) -> dict:
         },
         "selection": selection,
         "data": {
-            "development_rows": int(len(x_development)),
-            "test_rows": int(len(final["X_test"])),
+            "development_rows": int(len(development_features)),
+            "test_rows": int(len(test_features)),
             "development_test_group_overlap": 0,
         },
         "fit_seconds": fit_seconds,

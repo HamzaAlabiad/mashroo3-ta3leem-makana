@@ -1,5 +1,7 @@
 """Frozen experiment and provenance constants."""
 
+from pathlib import Path
+
 from src.preprocessing.features import (
     PREDICTION_POINT,
     REGRESSION_CATEGORICAL_FEATURES,
@@ -39,3 +41,36 @@ SAFE_BUT_DEFERRED_CALENDAR_FEATURES = (
     "ArrivalDateWeekNumber",
     "ArrivalDateDayOfMonth",
 )
+
+MODEL_NAMES = ("ridge", "random_forest", "hist_gradient_boosting")
+MODEL_LABELS = {
+    "ridge": "Ridge",
+    "random_forest": "Random Forest",
+    "hist_gradient_boosting": "HistGradientBoosting",
+}
+DISPLAY_NAMES = {"ols": "OLS reference", **MODEL_LABELS}
+BASELINE_PARAMETERS = {
+    "ridge": {"alpha": 1.0, "solver": "lsqr"},
+    "random_forest": {
+        "n_estimators": 100,
+        "max_depth": None,
+        "min_samples_leaf": 1,
+        "max_features": 1.0,
+        "max_samples": None,
+    },
+    "hist_gradient_boosting": {
+        "learning_rate": 0.1,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "l2_regularization": 0.0,
+    },
+}
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+MILESTONE2_OUTPUT_ROOT = PROJECT_ROOT / "outputs" / "regression"
+MILESTONE2_VALIDATION_RESULTS_PATH = MILESTONE2_OUTPUT_ROOT / "milestone2_validation_results.json"
+MILESTONE2_PCA_RESULTS_PATH = MILESTONE2_OUTPUT_ROOT / "milestone2_pca_results.json"
+MILESTONE2_FINAL_RESULTS_PATH = MILESTONE2_OUTPUT_ROOT / "milestone2_final_results.json"
+MILESTONE2_ARTIFACT_PATH = PROJECT_ROOT / "outputs" / "artifacts" / "milestone2_final_pipeline.joblib"
+MILESTONE2_EXAMPLE_PATH = PROJECT_ROOT / "outputs" / "artifacts" / "milestone2_inference_example.json"

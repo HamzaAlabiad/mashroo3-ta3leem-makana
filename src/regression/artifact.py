@@ -1,9 +1,10 @@
-"""Persistence and inference contracts for the Milestone 1 baseline."""
+"""Persistence and inference contracts for fitted ADR pipelines."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 import joblib
@@ -20,9 +21,28 @@ ARTIFACT_FORMAT_VERSION = 1
 def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        while True:
+            chunk = stream.read(1024 * 1024)
+            if not chunk:
+                break
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def current_source_revision(project_root: Path) -> str:
+    completed = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=project_root,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return completed.stdout.strip()
+
+
+def read_json(path: Path):
+    with path.open(encoding="utf-8") as stream:
+        return json.load(stream)
 
 
 def validate_inference_frame(data: pd.DataFrame) -> pd.DataFrame:
@@ -114,8 +134,7 @@ def predict_frame(payload: dict, data: pd.DataFrame) -> np.ndarray:
 
 
 def load_json_records(path: Path) -> pd.DataFrame:
-    with path.open(encoding="utf-8") as stream:
-        content = json.load(stream)
+    content = read_json(path)
     records = content if isinstance(content, list) else [content]
     if not all(isinstance(record, dict) for record in records):
         raise ValueError("Inference JSON must be an object or a list of objects.")
