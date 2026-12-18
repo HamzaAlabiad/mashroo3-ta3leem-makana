@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import numpy as np
@@ -11,29 +10,30 @@ import pandas as pd
 from src.preprocessing.datasets import load_supervised_data
 
 from .artifact import (
+    current_source_revision,
     file_sha256,
     load_regression_artifact,
     predict_frame,
+    read_json as _read_json,
     save_regression_artifact,
 )
-from .constants import FEATURES
-from .diagnostics import write_json
-from .finalize_milestone2 import (
-    ARTIFACT_PATH,
-    EXAMPLE_PATH,
-    FINAL_RESULTS_PATH,
+from .constants import (
+    FEATURES,
+    MILESTONE2_ARTIFACT_PATH as ARTIFACT_PATH,
+    MILESTONE2_EXAMPLE_PATH as EXAMPLE_PATH,
+    MILESTONE2_FINAL_RESULTS_PATH as FINAL_RESULTS_PATH,
+    MILESTONE2_PCA_RESULTS_PATH as PCA_RESULTS_PATH,
+    MILESTONE2_VALIDATION_RESULTS_PATH as VALIDATION_RESULTS_PATH,
     MODEL_LABELS,
-    PCA_RESULTS_PATH,
-    VALIDATION_RESULTS_PATH,
-    _build_selected_model,
-    _current_revision,
-    _freeze_selection,
+    PROJECT_ROOT,
 )
+from .diagnostics import write_json
+from .model_selection import build_selected_model as _build_selected_model
+from .model_selection import freeze_selection as _freeze_selection
 
 
-def _read_json(path: Path) -> dict:
-    with path.open(encoding="utf-8") as stream:
-        return json.load(stream)
+def _current_revision() -> str:
+    return current_source_revision(PROJECT_ROOT)
 
 
 def load_frozen_selection() -> dict:
@@ -56,25 +56,25 @@ def build_final_artifact(
     """Fit the frozen model on development data and verify its saved form."""
     selection = load_frozen_selection()
     development = load_supervised_data("regression")
-    x_development = pd.concat(
+    development_features = pd.concat(
         [development["X_train"], development["X_validation"]], axis=0,
     )
-    y_development = pd.concat(
+    development_adr = pd.concat(
         [development["y_train"], development["y_validation"]], axis=0,
     )
-    if tuple(x_development.columns) != FEATURES:
+    if tuple(development_features.columns) != FEATURES:
         raise AssertionError("Artifact-training feature schema changed.")
 
     revision = _current_revision()
     model = _build_selected_model(selection, development["preprocessor"])
-    model.fit(x_development, y_development)
+    model.fit(development_features, development_adr)
     model_label = f"Milestone 2 final {MODEL_LABELS[selection['model']]}"
     save_regression_artifact(
         model,
         artifact_path,
         {
             "selection": selection,
-            "development_rows": int(len(x_development)),
+            "development_rows": int(len(development_features)),
             "source_revision": revision,
             "final_test_metrics_in_artifact": False,
         },
@@ -99,7 +99,7 @@ def build_final_artifact(
         "sha256": file_sha256(artifact_path),
         "model_label": model_label,
         "selection": selection,
-        "development_rows": int(len(x_development)),
+        "development_rows": int(len(development_features)),
         "example_input": str(example_path),
         "example_prediction": float(restored_prediction[0]),
         "reload_prediction_difference": reload_difference,
