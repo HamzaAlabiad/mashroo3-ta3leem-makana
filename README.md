@@ -1,49 +1,78 @@
-# مشروع تعليم مكنة
-### CSE382 — Team 62
+# City Hotel booking analytics
 
-Repository: [HamzaAlabiad/mashroo3-ta3leem-makana](https://github.com/HamzaAlabiad/mashroo3-ta3leem-makana)
+**CSE382 · Team 62**
 
-A machine learning project using the **City Hotel (H2)** booking dataset for:
+[GitHub repository](https://github.com/HamzaAlabiad/mashroo3-ta3leem-makana)
 
-- **Regression:** Predicting Average Daily Rate (`ADR`).
-- **Classification:** Predicting booking cancellation (`IsCanceled`).
-- **Clustering:** Discovering groups of similar bookings.
+Submitted commit SHA in the exported ZIP — `$Format:%H$`
 
-## Team
+The Streamlit dashboard estimates the daily rate and cancellation probability for a booking. It also lets you explore historical demand, compare model results and inspect booking segments. The project uses the City Hotel dataset (H2) only.
 
-| Member | GitHub account | Milestone 1 responsibility |
-|---|---|---|
-| Hamza Alabiad | [HamzaAlabiad](https://github.com/HamzaAlabiad) | Project and environment setup, H2 loading and verification, reproducible data splitting, EDA, and documentation of this work. |
-| Ahmed Medhat | [ahmed-2114](https://github.com/ahmed-2114) | Task-specific prediction/analysis points, feature decisions and leakage audit, reusable preprocessing, and documentation of this work. |
-| Nada Morgan | [nada-morgan7](https://github.com/nada-morgan7) | Regression baseline, evaluation, interpretation, and documentation. |
-| Abdullah Youssef | [Abdullah-Youssef12](https://github.com/Abdullah-Youssef12) | Classification baseline, evaluation, interpretation, and documentation. |
-| Youssef Khaled | [yousef604](https://github.com/yousef604) | Clustering baseline, evaluation, interpretation, and documentation. |
+## Run the dashboard on Windows
 
-## Current Status
+Extract the entire ZIP to a short path such as `C:\CityHotel`. Open PowerShell in the directory containing `app.py` and `requirements.txt`. Use 64-bit Python 3.14. Run each command separately and stop if any command fails.
 
-The shared data and preprocessing modules support ADR regression, cancellation classification and historical booking segmentation. Fitted models are generated locally. The application is being integrated separately.
-
-## Environment Setup (Windows)
-
-Use **Python 3.14**.
-
-Open a terminal in the repository folder containing `README.md` and `requirements.txt`, then run:
+### 1. Install dependencies once
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-The first command creates an isolated Python environment. The second installs the exact library versions recorded in `requirements.txt`, including their supporting dependencies.
+### 2. Build both prediction pipelines once
 
-The core libraries are:
+```powershell
+.\.venv\Scripts\python.exe main.py train --model catboost --variant tuned
+.\.venv\Scripts\python.exe -m scripts.build_milestone2_artifact
+```
 
-- **pandas:** loading and inspecting booking data.
-- **NumPy:** numerical calculations.
-- **Matplotlib:** plots and figures.
-- **scikit-learn:** splitting, preprocessing, machine learning, and evaluation.
+Allow several minutes on CPU. CatBoost fits on training bookings and checks the saved validation confusion matrix. The ADR Random Forest uses the frozen selection and fits on training plus validation. Neither command scores the final test set. Keep the following files locally for the live demo.
 
-Each team member creates their own `.venv`. This folder is ignored by Git and should not be uploaded or included in the submission ZIP.
+| Pipeline | Local file |
+|---|---|
+| Cancellation | `artifacts/classification/cli/catboost_tuned.joblib` |
+| Daily rate | `outputs/artifacts/milestone2_final_pipeline.joblib` |
+
+### 3. Launch the application
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open the local URL printed by Streamlit, usually [localhost:8501](http://localhost:8501). Select **Reservation Insights**, choose Sample 01 and click **Estimate reservation**. Both estimates should appear. Change the lead time and compare scenarios. Stop the server with Ctrl+C. Later launches only need step 3 while the two files remain available.
+
+| Page | What to inspect |
+|---|---|
+| Overview | Booking volume, rates, cancellation rate and channel mix |
+| Booking Analytics | Training data, distributions, guest history and data quality |
+| Reservation Insights | Edit 20 fields, run both saved pipelines and compare estimates |
+| Guest Segments | Switch between E05 and E04, explore profiles, PCA maps and the hierarchy |
+| Model Performance | Compare regression and classification metrics and dimensionality reduction |
+| Model Optimization | Inspect recorded trials, ranking criteria and chosen settings for all three tasks |
+
+The dashboard loads saved results and local predictors. If estimates are unavailable, check the two paths above, rerun step 2 and restart Streamlit. Only load artifacts you generated or trust.
+
+## Team and contributions
+
+| Member | GitHub | Contributions |
+|---|---|---|
+| Hamza Alabiad | [HamzaAlabiad](https://github.com/HamzaAlabiad) | H2 verification, grouped splits, EDA, dashboard navigation, styling and analytics |
+| Ahmed Medhat | [ahmed-2114](https://github.com/ahmed-2114) | Shared preprocessing, feature policies, inference, comparison pages and dashboard checks |
+| Nada Morgan | [nada-morgan7](https://github.com/nada-morgan7) | ADR models, optimization, PCA, evaluation and saved inference |
+| Abdullah Youssef | [Abdullah-Youssef12](https://github.com/Abdullah-Youssef12) | Cancellation models, optimization, PCA/LDA, evaluation, CLI and team integration |
+| Youssef Khaled | [yousef604](https://github.com/yousef604) | Clustering studies, optimization, segmentation profiles and comparisons |
+
+## Repository guide
+
+| Path | Purpose |
+|---|---|
+| `app.py`, `.streamlit/`, `src/gui/` | Dashboard entry point, settings and pages |
+| `main.py`, `examples/bookings/` | Classification CLI and 20 synthetic bookings |
+| `data/`, `src/data/`, `src/preprocessing/` | H2, saved membership, analysis and shared transformations |
+| `src/regression/`, `src/classification/`, `src/clustering/` | Task-specific experiments and evaluation |
+| `scripts/`, `tests/` | Regression commands and automated checks |
+| `outputs/`, `docs/` | Recorded tables, figures and supporting documentation |
 
 ## Dataset
 
@@ -81,7 +110,7 @@ Two-stage `GroupShuffleSplit` uses a fixed random seed of **42**. The target pro
 | Validation |   11,966 | 15.08% |
 | Final test |   12,065 | 15.21% |
 
-Run from the repository folder:
+Use the included membership for the demo. To reproduce the split separately in a working copy, run the following.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.data.split_data
@@ -99,7 +128,7 @@ EDA is implemented in `src/data/eda.py`. It uses the **55,299 training bookings*
 
 ### Run EDA
 
-After setting up the environment and generating the split membership as described above, run from the repository folder:
+Use the saved membership and run the following from the repository root.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.data.eda
@@ -155,7 +184,7 @@ Ridge, Random Forest, and HistGradientBoosting regressors were evaluated before 
 
 For PCA, a 95% retained-variance threshold was chosen to preserve most of the information in the prepared feature matrix while still allowing dimensionality reduction. It retained 95.02% of transformed variance in 525 components, but worsened validation MAE for Ridge from 15.93 to 19.64 and Random Forest from 11.43 to 13.50, so the original representation was kept. After model choice was frozen, the selected pipeline was fitted once on combined training and validation data and evaluated once on the untouched test partition: MAE **11.86**, RMSE **20.02**, and R² **0.7438**. The close validation/test scores support stable generalization on this split, although large ADR values and zero-ADR records still produce heavy-tailed residuals. Serialized models remain local and excluded from Git; tracked JSON/CSV records and figures preserve the experiment evidence.
 
-Run the validation comparison, PCA comparison, artifact rebuild, and saved-model inference from the repository root:
+For optional experiment reproduction, use a separate working copy. The first two commands rerun costly searches and write results. The last two rebuild and query the frozen model.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.run_milestone2
@@ -170,11 +199,28 @@ The regression prediction point, leakage decisions, methodological rationale, an
 
 ## Cancellation classification
 
-The original Logistic Regression baseline achieved 81.42% validation accuracy and 76.81% cancellation F1. The saved comparison covers 11 configurations, including the selected tuned CatBoost classifier. These commands read the recorded results.
+The four families are Logistic Regression, Decision Tree, Random Forest and CatBoost. The 11 configurations include four baselines, four tuned versions, two PCA runs and Logistic Regression with LDA. The selected CatBoost pipeline predicts cancellation when the class-1 probability exceeds 0.5. Its validation F1 is 81.16%. Earlier experiments accessed the same test partition, so the recorded test comparison is historical evidence.
+
+Read saved results and predict a sample after building the classifier.
 
 ```powershell
-python main.py compare --split validation
-python main.py compare --split test
+.\.venv\Scripts\python.exe main.py compare --split validation
+.\.venv\Scripts\python.exe main.py compare --split test --details
+.\.venv\Scripts\python.exe main.py tuning --model catboost
+.\.venv\Scripts\python.exe main.py predict --example 01
+```
+
+For optional five-fold experiments, each model package supports `baseline --train` and `tuned --tune`. The following PowerShell commands rerun the searches and dimensionality comparisons. Allow extra CPU time. The dashboard uses recorded results and does not need these runs.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+foreach ($model in "logistic_regression","decision_tree","random_forest","catboost") {
+    & $python -m "src.classification.$model.baseline" --train
+    & $python -m "src.classification.$model.tuned" --tune
+}
+& $python -m src.classification.logistic_regression.pca --train
+& $python -m src.classification.logistic_regression.lda --train
+& $python -m src.classification.random_forest.pca --train
 ```
 
 ## Historical booking segmentation
@@ -183,4 +229,23 @@ python main.py compare --split test
 
 E04 includes ADR and remains available under the original output paths. The two studies use different feature spaces. Excluding DBSCAN noise leaves 4,936 matched bookings for E04 and 4,946 for E05. Compare the methods within each study.
 
-Run `python -m unittest discover -s tests -v` from the repository root. For artifact checks first run `python -m scripts.run_milestone1` and the E05 reproduction steps. Keep fitted artifacts out of the submission.
+## Verification and packaging
+
+Run the following from the project root after building both predictors. The first command regenerates the OLS reference outputs for the regression integration tests. Use a working copy if you need to preserve the original figures.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_milestone1
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Check for failures and skipped artifact tests. For clustering artifact checks follow the E05 reproduction steps linked above. The dashboard can display both historical studies using the recorded outputs alone.
+
+From a clean Git checkout containing the release files, export the committed revision with Git. Run this command again after committing the final report.
+
+```powershell
+git status --short
+git rev-parse HEAD
+git archive --format=zip --prefix=CityHotel/ --output=../CSE382_Team62.zip HEAD
+```
+
+Git replaces the revision placeholder in this README and `REVISION` during export. Verify both against the printed SHA. The archive works without Git installed. A manually copied directory without a stamp records an unknown revision. Keep fitted pipelines, environments and Git metadata outside the ZIP. Extract the archive into an empty folder and repeat the setup, prediction and test steps before delivery.
