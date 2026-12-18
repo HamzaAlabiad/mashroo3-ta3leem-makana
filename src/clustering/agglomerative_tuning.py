@@ -21,14 +21,11 @@ from src.preprocessing.policies import apply_category_replacements
 
 from src.clustering.config import (
     REMOVED_FEATURES, EXCLUDED_BOOKINGS,
-    RANDOM_STATE, SAMPLE_SIZE, PROJECT_ROOT
+    RANDOM_STATE, SAMPLE_SIZE, OUTPUT_DIR, ARTIFACTS_DIR
 )
 
 
-TUNED_DIR = (
-    PROJECT_ROOT / "outputs" / "clustering"
-    / "Agglomerative_12_features" / "tuned"
-)
+TUNED_DIR = OUTPUT_DIR / "Agglomerative" / "tuned"
 
 TUNED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -295,10 +292,10 @@ plt.close()
 
 # Store the fitted tree and PCA so saved results can be inspected later.
 # Save artifacts
-ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "clustering"
 ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
 joblib.dump(best_model, ARTIFACTS_DIR / "agglomerative_model.joblib")
+joblib.dump(preprocessor, ARTIFACTS_DIR / "agglomerative_preprocessor.joblib")
 joblib.dump(pca, ARTIFACTS_DIR / "agglomerative_pca.joblib")
 
 

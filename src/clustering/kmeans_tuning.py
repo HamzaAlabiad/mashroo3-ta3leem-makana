@@ -32,14 +32,12 @@ from src.clustering.config import (
     N_INIT,
     SAMPLE_SIZE,
     TUNED_DIR,
-    PROJECT_ROOT
+    ARTIFACTS_DIR
 )
 
 
 # Output directories
 TUNED_DIR.mkdir(parents=True, exist_ok=True)
-
-ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "clustering"
 
 ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 

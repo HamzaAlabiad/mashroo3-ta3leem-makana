@@ -1,264 +1,104 @@
+"""Compare the selected E05 models on matched booking IDs."""
+
 import pandas as pd
-
-from sklearn.metrics import (
-    adjusted_rand_score,
-    silhouette_score,
-    davies_bouldin_score
-)
 from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.metrics import adjusted_rand_score, davies_bouldin_score, silhouette_score
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from src.clustering.config import EXCLUDED_BOOKINGS, OUTPUT_DIR, REMOVED_FEATURES
 from src.preprocessing.datasets import load_clustering_data
-from src.preprocessing.features import (
-    CLUSTERING_NUMERIC_FEATURES,
-    CLUSTERING_CATEGORICAL_FEATURES
-)
+from src.preprocessing.features import CLUSTERING_CATEGORICAL_FEATURES, CLUSTERING_NUMERIC_FEATURES
 from src.preprocessing.policies import apply_category_replacements
 
-from src.clustering.config import (
-    PROJECT_ROOT,
-    REMOVED_FEATURES,
-    EXCLUDED_BOOKINGS
-)
 
+comparison_dir = OUTPUT_DIR / "comparison"
+comparison_dir.mkdir(parents=True, exist_ok=True)
 
-# Output directories
-CLUSTERING_DIR = PROJECT_ROOT / "outputs" / "clustering"
+paths = {
+    "KMeans": OUTPUT_DIR / "KMeans" / "tuned" / "kmeans_tuned_assignments.csv",
+    "Agglomerative": OUTPUT_DIR / "Agglomerative" / "tuned" / "agglomerative_tuned_assignments.csv",
+    "DBSCAN": OUTPUT_DIR / "DBSCAN" / "tuned" / "dbscan_tuned_assignments.csv",
+}
+assignments = {}
+for algorithm, path in paths.items():
+    table = pd.read_csv(path)
+    if not table["RowId"].is_unique:
+        raise ValueError(f"Duplicate {algorithm} booking assignments")
+    assignments[algorithm] = table.rename(columns={"Cluster": algorithm})
 
-COMPARISON_DIR = CLUSTERING_DIR / "comparison"
-
-COMPARISON_DIR.mkdir(parents=True, exist_ok=True)
-
-
-# Load K-Means assignments
-kmeans = pd.read_csv(
-    CLUSTERING_DIR / "E04_reduced_12_features"
-    / "tuned" / "kmeans_tuned_assignments.csv"
-)
-
-kmeans = kmeans.rename(columns={"Cluster": "KMeans"})
-
-
-# Load Agglomerative assignments
-agglomerative = pd.read_csv(
-    CLUSTERING_DIR / "Agglomerative_12_features"
-    / "tuned" / "agglomerative_tuned_assignments.csv"
-)
-
-agglomerative = agglomerative.rename(
-    columns={"Cluster": "Agglomerative"}
-)
-
-
-# Load DBSCAN assignments
-dbscan = pd.read_csv(
-    CLUSTERING_DIR / "DBSCAN_12_features"
-    / "tuned" / "dbscan_tuned_assignments.csv"
-)
-
-dbscan = dbscan.rename(columns={"Cluster": "DBSCAN"})
-
-
-# Use one-to-one row ID joins so labels from all models refer to the same booking.
-# Match bookings using RowId
-comparison = agglomerative.merge(
-    dbscan, on="RowId", validate="one_to_one"
-)
-
-comparison = comparison.merge(
-    kmeans, on="RowId", validate="one_to_one"
-)
-
-if len(comparison) != len(agglomerative) or len(comparison) != len(dbscan):
+comparison = assignments["Agglomerative"].merge(
+    assignments["DBSCAN"], on="RowId", validate="one_to_one"
+).merge(assignments["KMeans"], on="RowId", validate="one_to_one")
+if len(comparison) != len(assignments["Agglomerative"]) or len(comparison) != len(assignments["DBSCAN"]):
     raise ValueError("Booking samples do not match")
 
-print("Matched bookings:", len(comparison))
+valid = comparison.loc[comparison["DBSCAN"] != -1].copy()
+if valid.empty:
+    raise ValueError("DBSCAN assigned no bookings to clusters")
 
-
-# Cross-tabulations show how each pair of methods splits the matched bookings.
-# Contingency tables
-kmeans_agglomerative = pd.crosstab(
-    comparison["KMeans"],
-    comparison["Agglomerative"],
-    margins=True
-)
-
-kmeans_dbscan = pd.crosstab(
-    comparison["KMeans"],
-    comparison["DBSCAN"],
-    margins=True
-)
-
-agglomerative_dbscan = pd.crosstab(
-    comparison["Agglomerative"],
-    comparison["DBSCAN"],
-    margins=True
-)
-
-
-# Compare all algorithms on the same bookings that DBSCAN assigned to clusters.
-# Exclude DBSCAN noise
-valid = comparison[comparison["DBSCAN"] != -1]
-
-print("Bookings used for evaluation:", len(valid))
-print("Excluded noise bookings:", len(comparison) - len(valid))
-
-
-# ARI compares cluster membership despite different label numbers; 1 means identical groupings.
-# Adjusted Rand Index
-ari_results = pd.DataFrame([
-    {
-        "Comparison": "KMeans vs Agglomerative",
-        "ARI": adjusted_rand_score(
-            valid["KMeans"], valid["Agglomerative"]
-        )
-    },
-    {
-        "Comparison": "KMeans vs DBSCAN",
-        "ARI": adjusted_rand_score(
-            valid["KMeans"], valid["DBSCAN"]
-        )
-    },
-    {
-        "Comparison": "Agglomerative vs DBSCAN",
-        "ARI": adjusted_rand_score(
-            valid["Agglomerative"], valid["DBSCAN"]
-        )
-    }
+pairs = [("KMeans", "Agglomerative"), ("KMeans", "DBSCAN"), ("Agglomerative", "DBSCAN")]
+contingencies = {
+    f"{left} vs {right}": pd.crosstab(comparison[left], comparison[right], margins=True)
+    for left, right in pairs
+}
+ari = pd.DataFrame([
+    {"Comparison": f"{left} vs {right}", "ARI": adjusted_rand_score(valid[left], valid[right]),
+     "EvaluationBookings": len(valid), "Population": "Matched sample excluding DBSCAN noise"}
+    for left, right in pairs
 ])
 
-
-# Load the same features used during clustering
-X = load_clustering_data()["X"]
-
-X = X.drop(columns=REMOVED_FEATURES)
-X = X.drop(index=EXCLUDED_BOOKINGS)
-
-X = apply_category_replacements(X)
-
-numeric_features = [
-    feature for feature in CLUSTERING_NUMERIC_FEATURES
-    if feature not in REMOVED_FEATURES
-]
-
-categorical_features = [
-    feature for feature in CLUSTERING_CATEGORICAL_FEATURES
-    if feature not in REMOVED_FEATURES
-]
-
-
-# Fit scaling and encoding on the original feature set before scoring the shared sample.
-# Reproduce the original preprocessing
+X = load_clustering_data()["X"].drop(columns=REMOVED_FEATURES)
+X = apply_category_replacements(X.drop(index=EXCLUDED_BOOKINGS))
+numeric = [f for f in CLUSTERING_NUMERIC_FEATURES if f not in REMOVED_FEATURES]
+categorical = [f for f in CLUSTERING_CATEGORICAL_FEATURES if f not in REMOVED_FEATURES]
 preprocessor = ColumnTransformer([
-    ("numeric", StandardScaler(), numeric_features),
-    ("categorical", OneHotEncoder(handle_unknown="ignore"),
-     categorical_features)
+    ("numeric", StandardScaler(), numeric),
+    ("categorical", OneHotEncoder(handle_unknown="ignore"), categorical),
 ])
-
 preprocessor.fit(X)
+processed = preprocessor.transform(X.loc[valid["RowId"]])
+if hasattr(processed, "toarray"):
+    processed = processed.toarray()
 
-
-# Select the same non-noise bookings
-X_sample = X.loc[valid["RowId"]]
-
-X_processed = preprocessor.transform(X_sample)
-
-if hasattr(X_processed, "toarray"):
-    X_processed = X_processed.toarray()
-
-
-# Compute silhouette and Davies-Bouldin on identical processed rows for a fair comparison.
-# Compare clustering performance
-performance_results = []
-
-for algorithm in ["KMeans", "Agglomerative", "DBSCAN"]:
-
+performance_rows = []
+size_rows = []
+for algorithm in paths:
     labels = valid[algorithm]
-
-    silhouette = silhouette_score(
-        X_processed, labels
-    )
-
-    davies_bouldin = davies_bouldin_score(
-        X_processed, labels
-    )
-
-    sizes = labels.value_counts()
-
-    performance_results.append({
+    full_labels = comparison[algorithm]
+    counts = full_labels.value_counts().sort_index()
+    noise_count = int((full_labels == -1).sum())
+    for cluster, count in counts.items():
+        size_rows.append({"Algorithm": algorithm, "Cluster": cluster, "Bookings": count,
+                          "PopulationBookings": len(comparison), "Population": "Matched 5000 booking sample"})
+    performance_rows.append({
         "Algorithm": algorithm,
-        "Bookings": len(labels),
+        "Bookings": len(valid),
         "Clusters": labels.nunique(),
-        "Silhouette": silhouette,
-        "Davies_Bouldin": davies_bouldin,
-        "SmallestCluster": sizes.min(),
-        "LargestCluster": sizes.max()
+        "Silhouette": silhouette_score(processed, labels),
+        "Davies_Bouldin": davies_bouldin_score(processed, labels),
+        "SmallestCluster": labels.value_counts().min(),
+        "LargestCluster": labels.value_counts().max(),
+        "NoisePoints": noise_count,
+        "NoisePercentage": 100 * noise_count / len(comparison),
+        "NoisePopulationBookings": len(comparison),
+        "EvaluationPopulation": "Matched sample excluding DBSCAN noise",
+        "FeatureSpace": "E05 11 features",
     })
+performance = pd.DataFrame(performance_rows)
+cluster_sizes = pd.DataFrame(size_rows)
 
-performance = pd.DataFrame(performance_results)
+comparison.to_csv(comparison_dir / "cluster_assignments_comparison.csv", index=False)
+ari.to_csv(comparison_dir / "ari_results.csv", index=False)
+performance.to_csv(comparison_dir / "performance_comparison.csv", index=False)
+cluster_sizes.to_csv(comparison_dir / "cluster_sizes.csv", index=False)
+with pd.ExcelWriter(comparison_dir / "clustering_comparison.xlsx", engine="openpyxl") as writer:
+    comparison.to_excel(writer, sheet_name="Assignments", index=False)
+    for name, table in contingencies.items():
+        table.to_excel(writer, sheet_name=name)
+    ari.to_excel(writer, sheet_name="ARI", index=False)
+    performance.to_excel(writer, sheet_name="Performance", index=False)
+    cluster_sizes.to_excel(writer, sheet_name="Cluster Sizes", index=False)
 
-
-# Save results
-comparison.to_csv(
-    COMPARISON_DIR / "cluster_assignments_comparison.csv",
-    index=False
-)
-
-ari_results.to_csv(
-    COMPARISON_DIR / "ari_results.csv",
-    index=False
-)
-
-performance.to_csv(
-    COMPARISON_DIR / "performance_comparison.csv",
-    index=False
-)
-
-
-with pd.ExcelWriter(
-    COMPARISON_DIR / "clustering_comparison.xlsx",
-    engine="openpyxl"
-) as writer:
-
-    comparison.to_excel(
-        writer, sheet_name="Assignments", index=False
-    )
-
-    kmeans_agglomerative.to_excel(
-        writer, sheet_name="KMeans vs Agglomerative"
-    )
-
-    kmeans_dbscan.to_excel(
-        writer, sheet_name="KMeans vs DBSCAN"
-    )
-
-    agglomerative_dbscan.to_excel(
-        writer, sheet_name="Agglomerative vs DBSCAN"
-    )
-
-    ari_results.to_excel(
-        writer, sheet_name="ARI", index=False
-    )
-
-    performance.to_excel(
-        writer, sheet_name="Performance", index=False
-    )
-
-
-# Display results
-print("\nK-Means vs Agglomerative:")
-print(kmeans_agglomerative)
-
-print("\nK-Means vs DBSCAN:")
-print(kmeans_dbscan)
-
-print("\nAgglomerative vs DBSCAN:")
-print(agglomerative_dbscan)
-
-print("\nAdjusted Rand Index:")
-print(ari_results.round(4).to_string(index=False))
-
-print("\nClustering performance comparison:")
+print(f"Matched bookings: {len(comparison)}; non-noise evaluation bookings: {len(valid)}")
 print(performance.round(4).to_string(index=False))
-
-print("\nResults saved in:", COMPARISON_DIR)
+print(f"Results saved in: {comparison_dir}")

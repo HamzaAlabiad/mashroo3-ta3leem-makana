@@ -20,14 +20,11 @@ from src.preprocessing.policies import apply_category_replacements
 
 from src.clustering.config import (
     REMOVED_FEATURES, EXCLUDED_BOOKINGS,
-    RANDOM_STATE, SAMPLE_SIZE, PROJECT_ROOT
+    RANDOM_STATE, SAMPLE_SIZE, OUTPUT_DIR, ARTIFACTS_DIR
 )
 
 
-TUNED_DIR = (
-    PROJECT_ROOT / "outputs" / "clustering"
-    / "DBSCAN_12_features" / "tuned"
-)
+TUNED_DIR = OUTPUT_DIR / "DBSCAN" / "tuned"
 
 TUNED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -308,10 +305,10 @@ pd.DataFrame({
 
 # Save the selected model and fitted PCA for later inspection.
 # Save artifacts
-ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "clustering"
 ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
 joblib.dump(best_model, ARTIFACTS_DIR / "dbscan_model.joblib")
+joblib.dump(preprocessor, ARTIFACTS_DIR / "dbscan_preprocessor.joblib")
 joblib.dump(pca, ARTIFACTS_DIR / "dbscan_pca.joblib")
 
 

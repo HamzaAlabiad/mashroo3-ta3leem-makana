@@ -1,0 +1,4 @@
+Algorithm,Bookings,Clusters,Silhouette,Davies_Bouldin,SmallestCluster,LargestCluster,NoisePoints,NoisePercentage,NoisePopulationBookings,EvaluationPopulation,FeatureSpace
+KMeans,4946,4,0.1708382202442082,1.7394191745209318,322,2678,0,0.0,5000,Matched sample excluding DBSCAN noise,E05 11 features
+Agglomerative,4946,2,0.4250426146567715,0.8446785955618414,110,4836,0,0.0,5000,Matched sample excluding DBSCAN noise,E05 11 features
+DBSCAN,4946,3,0.2006543738654305,1.545734227176431,110,4624,54,1.08,5000,Matched sample excluding DBSCAN noise,E05 11 features

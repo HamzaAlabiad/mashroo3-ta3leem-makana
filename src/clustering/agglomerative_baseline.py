@@ -20,11 +20,11 @@ from src.clustering.config import (
     EXCLUDED_BOOKINGS,
     RANDOM_STATE,
     SAMPLE_SIZE,
-    PROJECT_ROOT
+    OUTPUT_DIR
 )
 
 
-# Load the same selected features as K-Means E04
+# Load the same selected features as K-Means E05
 data = load_clustering_data()
 X = data["X"].drop(columns=REMOVED_FEATURES)
 X = X.drop(index=EXCLUDED_BOOKINGS)
@@ -87,10 +87,7 @@ davies_bouldin = davies_bouldin_score(X_sample, labels)
 
 
 # Save results
-output_dir = (
-    PROJECT_ROOT / "outputs" / "clustering"
-    / "Agglomerative_12_features" / "baseline"
-)
+output_dir = OUTPUT_DIR / "Agglomerative" / "baseline"
 
 output_dir.mkdir(parents=True, exist_ok=True)
 

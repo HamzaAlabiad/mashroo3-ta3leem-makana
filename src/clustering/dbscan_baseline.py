@@ -19,7 +19,7 @@ from src.preprocessing.policies import apply_category_replacements
 
 from src.clustering.config import (
     REMOVED_FEATURES, EXCLUDED_BOOKINGS,
-    RANDOM_STATE, SAMPLE_SIZE, PROJECT_ROOT
+    RANDOM_STATE, SAMPLE_SIZE, OUTPUT_DIR
 )
 
 
@@ -111,10 +111,7 @@ if 2 <= number_of_clusters < len(cluster_labels):
 
 
 # Save results
-output_dir = (
-    PROJECT_ROOT / "outputs" / "clustering"
-    / "DBSCAN_12_features" / "baseline"
-)
+output_dir = OUTPUT_DIR / "DBSCAN" / "baseline"
 
 output_dir.mkdir(parents=True, exist_ok=True)
 

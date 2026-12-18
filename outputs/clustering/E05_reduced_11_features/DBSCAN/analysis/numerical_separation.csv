@@ -1,0 +1,5 @@
+Feature,SeparationRatio,Decision
+Children,1.0,Retain
+TotalOfSpecialRequests,0.028090437177412882,Investigate removal
+LeadTime,0.004012067560291856,Investigate removal
+Adults,0.003885035288447383,Investigate removal

@@ -168,8 +168,10 @@ class IntegratedPreprocessingTests(unittest.TestCase):
         self.assertEqual(int(audit.included.sum()), len(x))
         self.assertEqual(len(audit) - int((~audit.included).sum()), len(x))
         self.assertEqual(x.columns.tolist(), features.CLUSTERING_FEATURES)
-        self.assertNotIn("ADR", x.columns)
+        self.assertIn("ADR", x.columns)
         self.assertNotIn("IsCanceled", x.columns)
+        self.assertNotIn("ReservationStatus", x.columns)
+        self.assertNotIn("ReservationStatusDate", x.columns)
 
     def test_saved_membership_rejects_ambiguous_or_crossed_assignments(self):
         small = pd.DataFrame({"RowId": [0, 1, 2], "DuplicateGroup": [0, 1, 2],
