@@ -82,8 +82,7 @@ def _source_ids(data):
     return pd.Series(data.index.to_numpy(), index=data.index, dtype="int64")
 
 
-def load_supervised_data(task):
-    """Return train/validation X, y, audits and a fresh unfitted preprocessor."""
+def _supervised_configuration(task):
     if task == "regression":
         columns, target = REGRESSION_FEATURES, REGRESSION_TARGET
         factory = make_regression_preprocessor
@@ -92,20 +91,45 @@ def load_supervised_data(task):
         factory = make_classification_preprocessor
     else:
         raise ValueError("Supervised task must be regression or classification.")
+    return columns, target, factory
+
+
+def _prepare_supervised_partition(data, membership, task, partition, columns, target):
+    partition_rows = data.loc[membership.index[membership.Split.eq(partition)]]
+    selected, audit = prepare_task_rows(partition_rows, task, _source_ids(partition_rows))
+    if selected.empty:
+        raise ValueError(f"No eligible {task} rows in {partition}.")
+    values = pd.to_numeric(selected[target], errors="raise")
+    return {
+        "X_" + partition: selected[columns].copy(),
+        "y_" + partition: values.astype(float if task == "regression" else int),
+        "groups_" + partition: membership.loc[selected.index, "DuplicateGroup"].copy(),
+        "audit_" + partition: audit,
+    }
+
+
+def load_supervised_data(task):
+    """Return train/validation X, y, audits and a fresh unfitted preprocessor."""
+    columns, target, factory = _supervised_configuration(task)
 
     data, membership = _load_source_and_membership()
     result = {"preprocessor": factory()}
     for partition in ["train", "validation"]:
-        partition_rows = data.loc[membership.index[membership.Split.eq(partition)]]
-        selected, audit = prepare_task_rows(partition_rows, task, _source_ids(partition_rows))
-        if selected.empty:
-            raise ValueError(f"No eligible {task} rows in {partition}.")
-        result["X_" + partition] = selected[columns].copy()
-        values = pd.to_numeric(selected[target], errors="raise")
-        result["y_" + partition] = values.astype(float if task == "regression" else int)
-        result["groups_" + partition] = membership.loc[selected.index, "DuplicateGroup"].copy()
-        result["audit_" + partition] = audit
+        result.update(
+            _prepare_supervised_partition(
+                data, membership, task, partition, columns, target,
+            )
+        )
     return result
+
+
+def load_supervised_test_data(task):
+    """Explicitly load the held-out final partition after model selection is frozen."""
+    columns, target, _ = _supervised_configuration(task)
+    data, membership = _load_source_and_membership()
+    return _prepare_supervised_partition(
+        data, membership, task, "test", columns, target,
+    )
 
 
 def load_clustering_data():

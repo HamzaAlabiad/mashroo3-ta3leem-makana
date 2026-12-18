@@ -1,0 +1,156 @@
+{
+  "comparison": [
+    {
+      "candidate": "Ridge original",
+      "explained_variance_ratio": null,
+      "fit_seconds": 0.1848491999999169,
+      "mae": 15.929686773175254,
+      "model": "ridge",
+      "mse": 556.2910486156777,
+      "pca_components": null,
+      "r2": 0.6452656230524829,
+      "rmse": 23.58582304299932,
+      "variant": "original"
+    },
+    {
+      "candidate": "Ridge pca",
+      "explained_variance_ratio": 0.9501621659844466,
+      "fit_seconds": 1.022421900000154,
+      "mae": 19.639092718511087,
+      "model": "ridge",
+      "mse": 753.2834111607502,
+      "pca_components": 525,
+      "r2": 0.5196479932798288,
+      "rmse": 27.4460090206345,
+      "variant": "pca"
+    },
+    {
+      "candidate": "Random Forest original",
+      "explained_variance_ratio": null,
+      "fit_seconds": 25.421507999999903,
+      "mae": 11.42741251155785,
+      "model": "random_forest",
+      "mse": 393.35906219800273,
+      "pca_components": null,
+      "r2": 0.7491637117068369,
+      "rmse": 19.833281679994432,
+      "variant": "original"
+    },
+    {
+      "candidate": "Random Forest pca",
+      "explained_variance_ratio": 0.9501621659844466,
+      "fit_seconds": 159.68100679999998,
+      "mae": 13.4997663529862,
+      "model": "random_forest",
+      "mse": 468.5980415489785,
+      "pca_components": 525,
+      "r2": 0.7011854950365295,
+      "rmse": 21.64712548004881,
+      "variant": "pca"
+    }
+  ],
+  "data": {
+    "test_rows_accessed": 0,
+    "train_rows": 55299,
+    "validation_rows": 11966
+  },
+  "experiment": {
+    "created_utc": "2026-11-30T21:15:15.497892+00:00",
+    "elapsed_seconds": 189.57962290000023,
+    "final_test_evaluated": false,
+    "prediction_point": "Recorded pre-arrival booking snapshot (relative to day before arrival)",
+    "target": "ADR",
+    "variance_to_keep": 0.95
+  },
+  "models": {
+    "random_forest": {
+      "display_name": "Random Forest",
+      "original": {
+        "fit_seconds": 25.421507999999903,
+        "metrics": {
+          "train": {
+            "mae": 3.309473229699108,
+            "mse": 146.33925335037458,
+            "r2": 0.9284953820984502,
+            "rmse": 12.09707623148563
+          },
+          "validation": {
+            "mae": 11.42741251155785,
+            "mse": 393.35906219800273,
+            "r2": 0.7491637117068369,
+            "rmse": 19.833281679994432
+          }
+        }
+      },
+      "parameters": {
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_samples": null,
+        "min_samples_leaf": 1,
+        "n_estimators": 100
+      },
+      "pca": {
+        "components": 525,
+        "explained_variance_ratio": 0.9501621659844466,
+        "fit_seconds": 159.68100679999998,
+        "metrics": {
+          "train": {
+            "mae": 3.985483942420332,
+            "mse": 160.533677345964,
+            "r2": 0.9215596704496616,
+            "rmse": 12.670188528430192
+          },
+          "validation": {
+            "mae": 13.4997663529862,
+            "mse": 468.5980415489785,
+            "r2": 0.7011854950365295,
+            "rmse": 21.64712548004881
+          }
+        }
+      }
+    },
+    "ridge": {
+      "display_name": "Ridge",
+      "original": {
+        "fit_seconds": 0.1848491999999169,
+        "metrics": {
+          "train": {
+            "mae": 15.445152053796473,
+            "mse": 1014.907348764649,
+            "r2": 0.5040936692143821,
+            "rmse": 31.85761053131024
+          },
+          "validation": {
+            "mae": 15.929686773175254,
+            "mse": 556.2910486156777,
+            "r2": 0.6452656230524829,
+            "rmse": 23.58582304299932
+          }
+        }
+      },
+      "parameters": {
+        "alpha": 1.0,
+        "solver": "lsqr"
+      },
+      "pca": {
+        "components": 525,
+        "explained_variance_ratio": 0.9501621659844466,
+        "fit_seconds": 1.022421900000154,
+        "metrics": {
+          "train": {
+            "mae": 19.13221367844706,
+            "mse": 1192.8027584289764,
+            "r2": 0.41717001063843206,
+            "rmse": 34.536976683389305
+          },
+          "validation": {
+            "mae": 19.639092718511087,
+            "mse": 753.2834111607502,
+            "r2": 0.5196479932798288,
+            "rmse": 27.4460090206345
+          }
+        }
+      }
+    }
+  }
+}

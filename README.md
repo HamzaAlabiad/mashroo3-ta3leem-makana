@@ -1,6 +1,8 @@
 # مشروع تعليم مكنة
 ### CSE382 — Team 62
 
+Repository: [HamzaAlabiad/mashroo3-ta3leem-makana](https://github.com/HamzaAlabiad/mashroo3-ta3leem-makana)
+
 A machine learning project using the **City Hotel (H2)** booking dataset for:
 
 - **Regression:** Predicting Average Daily Rate (`ADR`).
@@ -19,9 +21,9 @@ A machine learning project using the **City Hotel (H2)** booking dataset for:
 
 ## Current Status
 
-Tam el: Environment setup, H2 loading and verification, reproducible data splitting, training-data EDA, shared preprocessing, and the ADR regression baseline are implemented. \
+Tam el: Environment setup, H2 loading and verification, reproducible data splitting, training-data EDA, shared preprocessing, the classification and clustering baselines, and the Milestone 2 ADR regression experiments are implemented. \
 \
-Yatem el: Classification and clustering baseline experiments.
+Yatem el: Remaining classification, clustering, shared application, and final-report work for Milestone 2.
 
 ## Environment Setup (Windows)
 
@@ -138,6 +140,35 @@ The command generates seven CSV tables and six PNG figures in `outputs/`. Runnin
 - Cancellation percentages increase across the selected LeadTime bands, from 22.08% for 0–30 days to 64.16% for 181+ days. This is a descriptive association, not a causal conclusion.
 
 EDA preserves the original dataset and saved split membership. The ADR zoom and LeadTime bands are presentation choices; they do not change the model inputs. Missing-value handling, encoding, scaling, and task-specific feature decisions belong to the subsequent preprocessing work.
+
+## ADR Regression — Milestone 2
+
+Ridge, Random Forest, and HistGradientBoosting regressors were evaluated before and after bounded hyperparameter searches, with the Milestone 1 Ordinary Least Squares result retained as a reference. All models reuse the shared 20-feature, recorded pre-arrival preprocessing policy; learned transformations are fitted inside each three-fold `GroupKFold` split so duplicate bookings cannot cross folds. Selection used validation MAE, with RMSE and R² only as tie-breakers. The untuned Random Forest was selected because it achieved the best validation result (MAE **11.43**, RMSE **19.83**, R² **0.7492**); tuning did not improve it, and this negative result is retained rather than optimized against the final test set.
+
+| Candidate | Validation MAE | Validation RMSE | Validation R² |
+|---|---:|---:|---:|
+| OLS reference | 15.94 | 23.55 | 0.6463 |
+| Ridge baseline | 15.93 | 23.59 | 0.6453 |
+| Ridge tuned | 15.92 | 23.58 | 0.6455 |
+| Random Forest baseline | **11.43** | **19.83** | **0.7492** |
+| Random Forest tuned | 12.21 | 20.42 | 0.7340 |
+| HistGradientBoosting baseline | 12.45 | 20.24 | 0.7387 |
+| HistGradientBoosting tuned | 12.37 | 19.91 | 0.7472 |
+
+For PCA, a 95% retained-variance threshold was chosen to preserve most of the information in the prepared feature matrix while still allowing dimensionality reduction. It retained 95.02% of transformed variance in 525 components, but worsened validation MAE for Ridge from 15.93 to 19.64 and Random Forest from 11.43 to 13.50, so the original representation was kept. After model choice was frozen, the selected pipeline was fitted once on combined training and validation data and evaluated once on the untouched test partition: MAE **11.86**, RMSE **20.02**, and R² **0.7438**. The close validation/test scores support stable generalization on this split, although large ADR values and zero-ADR records still produce heavy-tailed residuals. Serialized models remain local and excluded from Git; tracked JSON/CSV records and figures preserve the experiment evidence.
+
+Run the validation comparison, PCA comparison, artifact rebuild, and saved-model inference from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_milestone2
+.\.venv\Scripts\python.exe -m scripts.run_regression_pca
+.\.venv\Scripts\python.exe -m scripts.build_milestone2_artifact
+.\.venv\Scripts\python.exe -m scripts.predict_milestone2 --input outputs/artifacts/milestone2_inference_example.json --show-results
+```
+
+The final-test command is intentionally not part of this reproduction sequence because that evaluation has already been completed and its runner blocks repetition. Full search spaces, best parameters, runtimes, metrics, and selection evidence are recorded in `outputs/regression/milestone2_validation_results.json`, `milestone2_pca_results.json`, and `milestone2_final_results.json`.
+
+The regression prediction point, leakage decisions, methodological rationale, and academic sources are documented in [`docs/feature-decisions.md`](docs/feature-decisions.md).
 
 ## Classification Baseline
 

@@ -27,6 +27,13 @@ from src.regression.modeling import (
     make_ridge_pipeline,
 )
 from src.regression.train_milestone1 import _segment_metrics
+from src.regression.tuning import (
+    CV_SPLITS,
+    SCORING,
+    SEARCH_ITERATIONS,
+    group_fold_audit,
+    make_search,
+)
 
 
 def synthetic_features(rows=60):
@@ -108,6 +115,13 @@ class ModelCompatibilityTests(unittest.TestCase):
                 self.assertTrue(sparse.issparse(transformed))
                 self.assertTrue(np.isfinite(model.predict(self.x.iloc[:2])).all())
 
+        ridge = make_ridge_pipeline(make_regression_preprocessor())
+        ridge.fit(self.x, self.y)
+        transformed = ridge.named_steps["preprocessor"].transform(self.x.iloc[:2])
+        scaled = ridge.named_steps["feature_scaler"].transform(transformed)
+        self.assertTrue(sparse.issparse(scaled))
+        self.assertFalse(ridge.named_steps["feature_scaler"].with_mean)
+
     def test_hist_gradient_boosting_uses_separate_dense_categorical_path(self):
         model = make_hist_gradient_boosting_pipeline()
         model.fit(self.x, self.y)
@@ -115,6 +129,52 @@ class ModelCompatibilityTests(unittest.TestCase):
         self.assertFalse(sparse.issparse(transformed))
         self.assertEqual(transformed.shape[1], len(FEATURES))
         self.assertTrue(np.isfinite(model.predict(self.x.iloc[:2])).all())
+
+    def test_milestone2_factories_apply_requested_parameters(self):
+        ridge = make_ridge_pipeline(make_regression_preprocessor(), alpha=10.0)
+        forest = make_random_forest_pipeline(
+            make_regression_preprocessor(),
+            n_estimators=25,
+            max_depth=8,
+            min_samples_leaf=3,
+            max_features="sqrt",
+            n_jobs=1,
+        )
+        boosting = make_hist_gradient_boosting_pipeline(
+            learning_rate=0.05,
+            max_iter=80,
+            max_leaf_nodes=15,
+            min_samples_leaf=10,
+            l2_regularization=1.0,
+        )
+        self.assertEqual(ridge.named_steps["regressor"].alpha, 10.0)
+        self.assertEqual(forest.named_steps["regressor"].n_estimators, 25)
+        self.assertEqual(forest.named_steps["regressor"].max_depth, 8)
+        self.assertEqual(forest.named_steps["regressor"].min_samples_leaf, 3)
+        self.assertEqual(forest.named_steps["regressor"].max_features, "sqrt")
+        self.assertEqual(boosting.named_steps["regressor"].learning_rate, 0.05)
+        self.assertEqual(boosting.named_steps["regressor"].max_iter, 80)
+        self.assertEqual(boosting.named_steps["regressor"].max_leaf_nodes, 15)
+
+
+class TuningContractTests(unittest.TestCase):
+    def test_group_folds_keep_duplicate_groups_together(self):
+        groups = np.repeat(np.arange(12), 2)
+        audit = group_fold_audit(groups)
+        self.assertEqual(len(audit), CV_SPLITS)
+        self.assertEqual(sum(row["validation_rows"] for row in audit), len(groups))
+
+    def test_searches_use_group_cv_and_mae_refit(self):
+        preprocessor = make_regression_preprocessor()
+        for name in ["ridge", "random_forest", "hist_gradient_boosting"]:
+            with self.subTest(model=name):
+                search = make_search(name, preprocessor)
+                self.assertIsInstance(search.cv, type(make_search("ridge", preprocessor).cv))
+                self.assertEqual(search.cv.n_splits, CV_SPLITS)
+                self.assertEqual(search.scoring, SCORING)
+                self.assertTrue(search.refit)
+                if hasattr(search, "n_iter"):
+                    self.assertEqual(search.n_iter, SEARCH_ITERATIONS[name])
 
 
 if __name__ == "__main__":
