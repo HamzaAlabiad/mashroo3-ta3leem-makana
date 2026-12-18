@@ -11,7 +11,7 @@ from sklearn.utils.validation import check_is_fitted
 
 from src.preprocessing.datasets import load_supervised_data
 from src.regression.artifact import (
-    file_sha256,
+    csv_sha256,
     load_baseline_artifact,
     predict_frame,
 )
@@ -27,7 +27,7 @@ METRICS = PROJECT / "outputs" / "metrics" / "milestone1_metrics.json"
 class FrozenDataIntegrationTests(unittest.TestCase):
     def test_hashes_and_partition_contract(self):
         for relative, expected in EXPECTED_FILE_SHA256.items():
-            self.assertEqual(file_sha256(PROJECT / relative), expected)
+            self.assertEqual(csv_sha256(PROJECT / relative), expected)
         payload = load_supervised_data("regression")
         self.assertFalse(any(key.endswith("_test") for key in payload))
         self.assertEqual(len(payload["X_train"]), 55299)

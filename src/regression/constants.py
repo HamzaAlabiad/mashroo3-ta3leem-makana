@@ -15,11 +15,11 @@ MODEL_LABEL = "Milestone 1 OLS baseline"
 TEAM_REPOSITORY = "https://github.com/HamzaAlabiad/mashroo3-ta3leem-makana"
 TEAM_COMMIT = "d4a4394545f0fdaa4ea017656c7acd22d384b950"
 
-# Byte-level hashes of the copied, verified files. The team loader separately
+# SHA-256 of the original CSVs with LF line endings. The team loader separately
 # verifies normalized CSV content signatures before returning any rows.
 EXPECTED_FILE_SHA256 = {
-    "data/H2.csv": "6796f5b9b2b9e7281662b29730fc2880f8e614107d0d14d09be2ede1a6e605a4",
-    "data/split_membership.csv": "a7acc79faa6bd24a06d572c2c2797fe2119c1c2fdcc04e91f6d9fae20f348226",
+    "data/H2.csv": "5107090ffdc5585a9e18299801e9d85c3b459c235542882183a502a73ef63c4d",
+    "data/split_membership.csv": "aff0813c1419bb844cce41f37f99a76853dad057a13966dc08400a39ef9537d6",
 }
 
 NUMERIC_FEATURES = tuple(REGRESSION_NUMERIC_FEATURES)

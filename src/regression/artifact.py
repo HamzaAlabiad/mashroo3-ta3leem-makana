@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -29,15 +30,31 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def csv_sha256(path: Path) -> str:
+    """Normalize only CRLF line endings when checking the two protected CSVs."""
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for line in stream:
+            digest.update(line.replace(b"\r\n", b"\n"))
+    return digest.hexdigest()
+
+
 def current_source_revision(project_root: Path) -> str:
-    completed = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=project_root,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return completed.stdout.strip()
+    """Read this checkout's HEAD or the revision stamped by git archive."""
+    if (project_root / ".git").exists():
+        try:
+            return subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=project_root, text=True,
+            ).strip()
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            pass
+
+    revision_file = project_root / "REVISION"
+    if revision_file.is_file():
+        revision = revision_file.read_text(encoding="utf-8").strip()
+        if re.fullmatch(r"[0-9a-f]{40}", revision):
+            return revision
+    return "unknown (unversioned source)"
 
 
 def read_json(path: Path):

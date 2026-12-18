@@ -20,6 +20,7 @@ from src.data.load_data import load_h2
 from src.preprocessing.datasets import load_supervised_data
 
 from .artifact import (
+    csv_sha256,
     file_sha256,
     load_baseline_artifact,
     predict_frame,
@@ -55,8 +56,8 @@ METRICS_PATH = OUTPUT_ROOT / "metrics" / "milestone1_metrics.json"
 def _verify_source_hashes() -> dict[str, str]:
     actual = {}
     for relative, expected in EXPECTED_FILE_SHA256.items():
-        digest = file_sha256(PROJECT_ROOT / relative)
-        actual[relative] = digest
+        digest = csv_sha256(PROJECT_ROOT / relative)
+        actual[relative] = file_sha256(PROJECT_ROOT / relative)
         if digest.lower() != expected.lower():
             raise ValueError(f"Protected input changed: {relative}")
     return actual
