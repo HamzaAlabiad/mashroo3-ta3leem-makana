@@ -1,0 +1,2 @@
+Algorithm,K,Linkage,Metric,Bookings,Silhouette,Davies_Bouldin,SmallestCluster,FitSeconds
+Agglomerative,2,ward,euclidean,5000,0.3216192103815083,1.366018000477236,365,4.59

@@ -75,8 +75,9 @@ def make_classification_numeric_transformer():
     )
 
 
-def make_clustering_numeric_transformer():
+def make_clustering_numeric_transformer(features=None):
     """Return fresh scaling for records already admitted by clustering eligibility."""
     return _make_numeric_transformer(
-        CLUSTERING_NUMERIC_FEATURES, scale=True, impute_children=False,
+        CLUSTERING_NUMERIC_FEATURES if features is None else features,
+        scale=True, impute_children=False,
     )

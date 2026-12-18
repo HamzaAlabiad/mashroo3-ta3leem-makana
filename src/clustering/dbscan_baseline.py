@@ -6,10 +6,9 @@ import pandas as pd
 
 from sklearn.cluster import DBSCAN
 from sklearn.neighbors import NearestNeighbors
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.metrics import silhouette_score, davies_bouldin_score
 
+from src.preprocessing.pipelines import make_segmentation_preprocessor
 from src.preprocessing.datasets import load_clustering_data
 from src.preprocessing.features import (
     CLUSTERING_NUMERIC_FEATURES,
@@ -18,37 +17,33 @@ from src.preprocessing.features import (
 from src.preprocessing.policies import apply_category_replacements
 
 from src.clustering.config import (
-    REMOVED_FEATURES, EXCLUDED_BOOKINGS,
-    RANDOM_STATE, SAMPLE_SIZE, PROJECT_ROOT
+    REMOVED_INPUTS, EXCLUDED_BOOKINGS,
+    RANDOM_STATE, SAMPLE_SIZE, OUTPUT_DIR
 )
 
 
 # Load data
 X = load_clustering_data()["X"]
 
-X = X.drop(columns=REMOVED_FEATURES)
+X = X.drop(columns=REMOVED_INPUTS)
 X = X.drop(index=EXCLUDED_BOOKINGS)
 
 X = apply_category_replacements(X)
 
 numeric_features = [
     f for f in CLUSTERING_NUMERIC_FEATURES
-    if f not in REMOVED_FEATURES
+    if f not in REMOVED_INPUTS
 ]
 
 categorical_features = [
     f for f in CLUSTERING_CATEGORICAL_FEATURES
-    if f not in REMOVED_FEATURES
+    if f not in REMOVED_INPUTS
 ]
 
 
 # Scale and encode
 # Standardize numeric values and one-hot encode categories before distance-based clustering.
-preprocessor = ColumnTransformer([
-    ("numeric", StandardScaler(), numeric_features),
-    ("categorical", OneHotEncoder(handle_unknown="ignore"),
-     categorical_features)
-])
+preprocessor = make_segmentation_preprocessor(numeric_features, categorical_features)
 
 X_processed = preprocessor.fit_transform(X)
 
@@ -111,10 +106,7 @@ if 2 <= number_of_clusters < len(cluster_labels):
 
 
 # Save results
-output_dir = (
-    PROJECT_ROOT / "outputs" / "clustering"
-    / "DBSCAN_12_features" / "baseline"
-)
+output_dir = OUTPUT_DIR / "DBSCAN" / "baseline"
 
 output_dir.mkdir(parents=True, exist_ok=True)
 

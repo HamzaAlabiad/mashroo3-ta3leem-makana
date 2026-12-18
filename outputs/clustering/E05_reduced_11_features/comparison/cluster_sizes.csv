@@ -1,0 +1,11 @@
+Algorithm,Cluster,Bookings,PopulationBookings,Population
+KMeans,0,2685,5000,Matched 5000 booking sample
+KMeans,1,1034,5000,Matched 5000 booking sample
+KMeans,2,916,5000,Matched 5000 booking sample
+KMeans,3,365,5000,Matched 5000 booking sample
+Agglomerative,0,4862,5000,Matched 5000 booking sample
+Agglomerative,1,138,5000,Matched 5000 booking sample
+DBSCAN,-1,54,5000,Matched 5000 booking sample
+DBSCAN,0,4624,5000,Matched 5000 booking sample
+DBSCAN,1,212,5000,Matched 5000 booking sample
+DBSCAN,2,110,5000,Matched 5000 booking sample

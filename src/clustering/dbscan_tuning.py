@@ -8,9 +8,8 @@ import pandas as pd
 from sklearn.cluster import DBSCAN
 from sklearn.decomposition import PCA
 from sklearn.metrics import davies_bouldin_score, silhouette_score
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
+from src.preprocessing.pipelines import make_segmentation_preprocessor
 from src.preprocessing.datasets import load_clustering_data
 from src.preprocessing.features import (
     CLUSTERING_NUMERIC_FEATURES,
@@ -19,15 +18,12 @@ from src.preprocessing.features import (
 from src.preprocessing.policies import apply_category_replacements
 
 from src.clustering.config import (
-    REMOVED_FEATURES, EXCLUDED_BOOKINGS,
-    RANDOM_STATE, SAMPLE_SIZE, PROJECT_ROOT
+    REMOVED_INPUTS, EXCLUDED_BOOKINGS,
+    RANDOM_STATE, SAMPLE_SIZE, OUTPUT_DIR, ARTIFACTS_DIR
 )
 
 
-TUNED_DIR = (
-    PROJECT_ROOT / "outputs" / "clustering"
-    / "DBSCAN_12_features" / "tuned"
-)
+TUNED_DIR = OUTPUT_DIR / "DBSCAN" / "tuned"
 
 TUNED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -35,17 +31,17 @@ TUNED_DIR.mkdir(parents=True, exist_ok=True)
 # Load data and remove selected features
 data = load_clustering_data()
 
-X = data["X"].drop(columns=REMOVED_FEATURES)
+X = data["X"].drop(columns=REMOVED_INPUTS)
 X = X.drop(index=EXCLUDED_BOOKINGS)
 
 numeric_features = [
     feature for feature in CLUSTERING_NUMERIC_FEATURES
-    if feature not in REMOVED_FEATURES
+    if feature not in REMOVED_INPUTS
 ]
 
 categorical_features = [
     feature for feature in CLUSTERING_CATEGORICAL_FEATURES
-    if feature not in REMOVED_FEATURES
+    if feature not in REMOVED_INPUTS
 ]
 
 
@@ -53,11 +49,7 @@ categorical_features = [
 X = apply_category_replacements(X)
 
 # Standardize numeric values and one-hot encode categories before distance-based clustering.
-preprocessor = ColumnTransformer([
-    ("numeric", StandardScaler(), numeric_features),
-    ("categorical", OneHotEncoder(handle_unknown="ignore"),
-     categorical_features)
-])
+preprocessor = make_segmentation_preprocessor(numeric_features, categorical_features)
 
 X_processed = preprocessor.fit_transform(X)
 
@@ -308,10 +300,10 @@ pd.DataFrame({
 
 # Save the selected model and fitted PCA for later inspection.
 # Save artifacts
-ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "clustering"
 ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
 joblib.dump(best_model, ARTIFACTS_DIR / "dbscan_model.joblib")
+joblib.dump(preprocessor, ARTIFACTS_DIR / "dbscan_preprocessor.joblib")
 joblib.dump(pca, ARTIFACTS_DIR / "dbscan_pca.joblib")
 
 

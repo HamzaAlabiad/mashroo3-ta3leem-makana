@@ -12,14 +12,14 @@ if not __package__:
 from src.preprocessing.datasets import load_clustering_data
 from src.preprocessing.features import (
     CLUSTERING_CATEGORICAL_FEATURES,
-    CLUSTERING_NUMERIC_FEATURES,
+    HISTORICAL_NUMERIC_FEATURES,
 )
 from src.preprocessing.policies import apply_category_replacements
 
 
-output_dir = Path(__file__).resolve().parents[2] / "outputs" / "clustering"
-X = load_clustering_data()["X"]
-assignments = pd.read_csv(output_dir / "kmeans_tuned_assignments.csv")
+output_dir = Path(__file__).resolve().parents[2] / "outputs" / "clustering" / "E00_original_17_features"
+X = load_clustering_data(include_adr=True)["X"]
+assignments = pd.read_csv(output_dir / "tuned" / "kmeans_tuned_assignments.csv")
 
 # Match each saved cluster number to the same original booking row.
 if not X.index.equals(pd.Index(assignments["RowId"])):
@@ -37,7 +37,7 @@ profile = pd.DataFrame({
     "Bookings": sizes,
     "PercentOfBookings": (100 * sizes / len(bookings)).round(2),
 })
-averages = bookings.groupby("Cluster")[CLUSTERING_NUMERIC_FEATURES].mean().round(2)
+averages = bookings.groupby("Cluster")[HISTORICAL_NUMERIC_FEATURES].mean().round(2)
 profile = profile.join(averages)
 for feature in CLUSTERING_CATEGORICAL_FEATURES:
     profile[feature] = bookings.groupby("Cluster")[feature].agg(
@@ -62,7 +62,7 @@ categories = categories.sort_values(
 
 # Measure how much of each numerical feature's variation lies between clusters.
 feature_results = []
-for feature in CLUSTERING_NUMERIC_FEATURES:
+for feature in HISTORICAL_NUMERIC_FEATURES:
     values = bookings[feature]
     overall_mean = values.mean()
     cluster_means = bookings.groupby("Cluster")[feature].mean()

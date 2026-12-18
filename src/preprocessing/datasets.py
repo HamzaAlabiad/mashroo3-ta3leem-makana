@@ -11,7 +11,9 @@ from src.data.load_data import load_h2
 from .features import (
     CLASSIFICATION_FEATURES,
     CLASSIFICATION_TARGET,
-    CLUSTERING_FEATURES,
+    HISTORICAL_NUMERIC_FEATURES,
+    CLUSTERING_NUMERIC_FEATURES,
+    CLUSTERING_CATEGORICAL_FEATURES,
     REGRESSION_FEATURES,
     REGRESSION_TARGET,
 )
@@ -132,14 +134,15 @@ def load_supervised_test_data(task):
     )
 
 
-def load_clustering_data():
+def load_clustering_data(*, include_adr=False):
     """Return eligible full-H2 analysis inputs, audit and an unfitted preprocessor."""
     data, _ = _load_source_and_membership()
     selected, audit = prepare_task_rows(data, "clustering", _source_ids(data))
     if selected.empty:
         raise ValueError("No eligible clustering records.")
+    numeric = HISTORICAL_NUMERIC_FEATURES if include_adr else CLUSTERING_NUMERIC_FEATURES
     return {
-        "X": selected[CLUSTERING_FEATURES].copy(),
+        "X": selected[numeric + CLUSTERING_CATEGORICAL_FEATURES].copy(),
         "audit": audit,
-        "preprocessor": make_clustering_preprocessor(),
+        "preprocessor": make_clustering_preprocessor(numeric),
     }

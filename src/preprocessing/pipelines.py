@@ -39,9 +39,20 @@ def make_classification_preprocessor():
     )
 
 
-def make_clustering_preprocessor():
+def make_clustering_preprocessor(numeric_features=None):
     """The caller must select eligible analysis records before using this tool."""
     return _combine(
-        make_clustering_numeric_transformer(),
+        make_clustering_numeric_transformer(numeric_features),
         make_clustering_categorical_transformer(),
     )
+
+
+def make_segmentation_preprocessor(numeric_features, categorical_features):
+    """Use the experiment's ordered columns after the shared category replacements."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+    return ColumnTransformer([
+        ("numeric", StandardScaler(), numeric_features),
+        ("categorical", OneHotEncoder(handle_unknown="ignore"), categorical_features),
+    ])

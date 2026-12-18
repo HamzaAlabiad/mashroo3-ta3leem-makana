@@ -10,13 +10,12 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.metrics import davies_bouldin_score, silhouette_score
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
 # Allow direct execution by adding the project root to Python's import path.
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from src.preprocessing.pipelines import make_segmentation_preprocessor
 from src.preprocessing.datasets import load_clustering_data
 from src.preprocessing.features import (
     CLUSTERING_NUMERIC_FEATURES,
@@ -25,21 +24,19 @@ from src.preprocessing.features import (
 from src.preprocessing.policies import apply_category_replacements
 
 from src.clustering.config import (
-    REMOVED_FEATURES,
+    REMOVED_INPUTS,
     EXCLUDED_BOOKINGS,
     K_VALUES,
     RANDOM_STATE,
     N_INIT,
     SAMPLE_SIZE,
     TUNED_DIR,
-    PROJECT_ROOT
+    ARTIFACTS_DIR
 )
 
 
 # Output directories
 TUNED_DIR.mkdir(parents=True, exist_ok=True)
-
-ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "clustering"
 
 ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -47,18 +44,18 @@ ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 # Load data and remove selected features
 data = load_clustering_data()
 
-X = data["X"].drop(columns=REMOVED_FEATURES)
+X = data["X"].drop(columns=REMOVED_INPUTS)
 
 X = X.drop(index=EXCLUDED_BOOKINGS)
 
 numeric_features = [
     feature for feature in CLUSTERING_NUMERIC_FEATURES
-    if feature not in REMOVED_FEATURES
+    if feature not in REMOVED_INPUTS
 ]
 
 categorical_features = [
     feature for feature in CLUSTERING_CATEGORICAL_FEATURES
-    if feature not in REMOVED_FEATURES
+    if feature not in REMOVED_INPUTS
 ]
 
 
@@ -69,11 +66,7 @@ X = apply_category_replacements(X)
 if not np.isfinite(X[numeric_features].to_numpy(dtype=float)).all():
     raise ValueError("Invalid numerical values")
 
-preprocessor = ColumnTransformer([
-    ("numeric", StandardScaler(), numeric_features),
-    ("categorical", OneHotEncoder(handle_unknown="ignore"),
-     categorical_features)
-])
+preprocessor = make_segmentation_preprocessor(numeric_features, categorical_features)
 
 X_processed = preprocessor.fit_transform(X)
 

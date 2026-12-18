@@ -12,18 +12,13 @@ from src.clustering.config import (
     EXCLUDED_BOOKINGS,
     NUMERIC_THRESHOLD,
     CATEGORICAL_THRESHOLD,
-    PROJECT_ROOT
+    OUTPUT_DIR as EXPERIMENT_OUTPUT_DIR
 )
 
 
-# Select experiment
-EXPERIMENT_NAME = "Agglomerative_12_features"
-PROFILE_STAGE = "baseline"
-
-OUTPUT_DIR = (
-    PROJECT_ROOT / "outputs" / "clustering"
-    / EXPERIMENT_NAME
-)
+# Profile the selected tuned model.
+PROFILE_STAGE = "tuned"
+OUTPUT_DIR = EXPERIMENT_OUTPUT_DIR / "Agglomerative"
 
 TUNED_DIR = OUTPUT_DIR / "tuned"
 
@@ -37,7 +32,8 @@ else:
 
 
 # Load the same bookings and features used during tuning
-X = load_clustering_data()["X"]
+X = load_clustering_data(include_adr=True)["X"]
+adr = X["ADR"].copy()
 
 X = X.drop(columns=REMOVED_FEATURES)
 X = X.drop(index=EXCLUDED_BOOKINGS)
@@ -73,6 +69,7 @@ if not assignments["RowId"].is_unique:
 bookings = X.loc[assignments["RowId"]].copy()
 
 bookings["Cluster"] = assignments["Cluster"].to_numpy()
+bookings["ADR"] = adr.loc[bookings.index].to_numpy()
 
 
 # Summarize cluster sizes, numeric means, and most frequent categories.
@@ -87,6 +84,7 @@ profile = pd.DataFrame({
 profile = profile.join(
     bookings.groupby("Cluster")[numeric_features].mean()
 )
+profile["ADR"] = bookings.groupby("Cluster")["ADR"].mean()
 
 for feature in categorical_features:
     profile[feature] = bookings.groupby("Cluster")[feature].agg(

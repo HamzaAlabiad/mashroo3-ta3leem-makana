@@ -1,16 +1,17 @@
 from pathlib import Path
 
 # Name the feature set so its outputs stay separate from other experiments.
-EXPERIMENT_NAME = "E04_reduced_12_features"
+EXPERIMENT_NAME = "E05_reduced_11_features"
 
-# These five columns are omitted from the reduced 12-feature experiment.
-REMOVED_FEATURES = [
+# These six columns are omitted from the reduced 11-feature experiment.
+REMOVED_INPUTS = [
     "StaysInWeekendNights",
     "StaysInWeekNights",
     "PreviousCancellations",
     "BookingChanges",
     "DistributionChannel",
 ]
+REMOVED_FEATURES = REMOVED_INPUTS + ["ADR"]
 
 # Exclude this booking row consistently across the clustering scripts.
 EXCLUDED_BOOKINGS = [8455]
@@ -29,10 +30,11 @@ CATEGORICAL_THRESHOLD = 10
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 OUTPUT_DIR = PROJECT_ROOT / "outputs" / "clustering" / EXPERIMENT_NAME
+ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "clustering" / EXPERIMENT_NAME
 
-TUNED_DIR = OUTPUT_DIR / "tuned"
-ANALYSIS_DIR = OUTPUT_DIR / "analysis"
+TUNED_DIR = OUTPUT_DIR / "KMeans" / "tuned"
+ANALYSIS_DIR = OUTPUT_DIR / "KMeans" / "analysis"
 # Choose which saved model, experiment, and stage to describe in reports.
 PROFILE_ALGORITHM = "agglomerative"
-PROFILE_EXPERIMENT = "Agglomerative_12_features"
+PROFILE_EXPERIMENT = EXPERIMENT_NAME
 PROFILE_STAGE = "tuned"

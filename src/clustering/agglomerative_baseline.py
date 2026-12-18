@@ -4,10 +4,9 @@ import numpy as np
 import pandas as pd
 
 from sklearn.cluster import AgglomerativeClustering
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.metrics import silhouette_score, davies_bouldin_score
 
+from src.preprocessing.pipelines import make_segmentation_preprocessor
 from src.preprocessing.datasets import load_clustering_data
 from src.preprocessing.features import (
     CLUSTERING_NUMERIC_FEATURES,
@@ -16,27 +15,27 @@ from src.preprocessing.features import (
 from src.preprocessing.policies import apply_category_replacements
 
 from src.clustering.config import (
-    REMOVED_FEATURES,
+    REMOVED_INPUTS,
     EXCLUDED_BOOKINGS,
     RANDOM_STATE,
     SAMPLE_SIZE,
-    PROJECT_ROOT
+    OUTPUT_DIR
 )
 
 
-# Load the same selected features as K-Means E04
+# Load the same selected features as K-Means E05
 data = load_clustering_data()
-X = data["X"].drop(columns=REMOVED_FEATURES)
+X = data["X"].drop(columns=REMOVED_INPUTS)
 X = X.drop(index=EXCLUDED_BOOKINGS)
 
 numeric_features = [
     feature for feature in CLUSTERING_NUMERIC_FEATURES
-    if feature not in REMOVED_FEATURES
+    if feature not in REMOVED_INPUTS
 ]
 
 categorical_features = [
     feature for feature in CLUSTERING_CATEGORICAL_FEATURES
-    if feature not in REMOVED_FEATURES
+    if feature not in REMOVED_INPUTS
 ]
 
 X = apply_category_replacements(X)
@@ -44,11 +43,7 @@ X = apply_category_replacements(X)
 
 # Scale and encode the data
 # Standardize numeric values and one-hot encode categories before distance-based clustering.
-preprocessor = ColumnTransformer([
-    ("numeric", StandardScaler(), numeric_features),
-    ("categorical", OneHotEncoder(handle_unknown="ignore"),
-     categorical_features)
-])
+preprocessor = make_segmentation_preprocessor(numeric_features, categorical_features)
 
 X_processed = preprocessor.fit_transform(X)
 
@@ -87,10 +82,7 @@ davies_bouldin = davies_bouldin_score(X_sample, labels)
 
 
 # Save results
-output_dir = (
-    PROJECT_ROOT / "outputs" / "clustering"
-    / "Agglomerative_12_features" / "baseline"
-)
+output_dir = OUTPUT_DIR / "Agglomerative" / "baseline"
 
 output_dir.mkdir(parents=True, exist_ok=True)
 

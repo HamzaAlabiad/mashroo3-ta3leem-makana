@@ -21,9 +21,7 @@ A machine learning project using the **City Hotel (H2)** booking dataset for:
 
 ## Current Status
 
-Tam el: Environment setup, H2 loading and verification, reproducible data splitting, training-data EDA, shared preprocessing, the classification and clustering baselines, and the Milestone 2 ADR regression experiments are implemented. \
-\
-Yatem el: Remaining classification, clustering, shared application, and final-report work for Milestone 2.
+The shared data and preprocessing modules support ADR regression, cancellation classification and historical booking segmentation. Fitted models are generated locally. The application is being integrated separately.
 
 ## Environment Setup (Windows)
 
@@ -170,15 +168,19 @@ The final-test command is intentionally not part of this reproduction sequence b
 
 The regression prediction point, leakage decisions, methodological rationale, and academic sources are documented in [`docs/feature-decisions.md`](docs/feature-decisions.md).
 
-## Classification Baseline
+## Cancellation classification
 
-Untuned Logistic Regression predicts `IsCanceled` using the shared preprocessing.
-Validation accuracy: 81.42%; F1: 76.81%; ROC-AUC: 0.8937.
-The final test set remains unevaluated.
+The original Logistic Regression baseline achieved 81.42% validation accuracy and 76.81% cancellation F1. The saved comparison covers 11 configurations, including the selected tuned CatBoost classifier. These commands read the recorded results.
 
+```powershell
+python main.py compare --split validation
+python main.py compare --split test
+```
 
+## Historical booking segmentation
 
+[Reproduce the E05 study](src/clustering/clustering_README.md) with the shared preprocessing utilities. Tuned K-Means groups 78,894 bookings into four segments using 11 fields. The default clustering inputs exclude ADR and cancellation. E05 joins ADR after fitting for profile summaries. Both E04 and E05 retain the historical exclusion of row 8455 for its unusual price.
 
+E04 includes ADR and remains available under the original output paths. The two studies use different feature spaces. Excluding DBSCAN noise leaves 4,936 matched bookings for E04 and 4,946 for E05. Compare the methods within each study.
 
-
-
+Run `python -m unittest discover -s tests -v` from the repository root. For artifact checks first run `python -m scripts.run_milestone1` and the E05 reproduction steps. Keep fitted artifacts out of the submission.

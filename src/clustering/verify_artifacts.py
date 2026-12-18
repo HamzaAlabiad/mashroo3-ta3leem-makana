@@ -3,10 +3,8 @@ import joblib
 from src.preprocessing.datasets import load_clustering_data
 from src.preprocessing.policies import apply_category_replacements
 from src.clustering.config import (
-    PROJECT_ROOT, REMOVED_FEATURES, EXCLUDED_BOOKINGS
+    ARTIFACTS_DIR, REMOVED_INPUTS, EXCLUDED_BOOKINGS
 )
-
-ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "clustering"
 
 # Loading each saved model checks that its artifact exists and can be deserialized.
 # Load all models
@@ -16,6 +14,8 @@ dbscan = joblib.load(ARTIFACTS_DIR / "dbscan_model.joblib")
 
 # Load preprocessing and PCA
 preprocessor = joblib.load(ARTIFACTS_DIR / "clustering_preprocessor.joblib")
+agglomerative_preprocessor = joblib.load(ARTIFACTS_DIR / "agglomerative_preprocessor.joblib")
+dbscan_preprocessor = joblib.load(ARTIFACTS_DIR / "dbscan_preprocessor.joblib")
 pca = joblib.load(ARTIFACTS_DIR / "clustering_pca.joblib")
 agglomerative_pca = joblib.load(ARTIFACTS_DIR / "agglomerative_pca.joblib")
 dbscan_pca = joblib.load(ARTIFACTS_DIR / "dbscan_pca.joblib")
@@ -23,7 +23,7 @@ dbscan_pca = joblib.load(ARTIFACTS_DIR / "dbscan_pca.joblib")
 # Reuse the experiment's feature and row rules for a small artifact check.
 # Select five existing bookings
 X = load_clustering_data()["X"]
-X = X.drop(columns=REMOVED_FEATURES)
+X = X.drop(columns=REMOVED_INPUTS)
 X = X.drop(index=EXCLUDED_BOOKINGS)
 X = apply_category_replacements(X)
 
@@ -45,6 +45,12 @@ if hasattr(X_processed, "toarray"):
 print("K-Means PCA:", pca.transform(X_processed))
 print("Agglomerative PCA:", agglomerative_pca.transform(X_processed))
 print("DBSCAN PCA:", dbscan_pca.transform(X_processed))
+for name, fitted in (("Agglomerative", agglomerative_preprocessor), ("DBSCAN", dbscan_preprocessor)):
+    transformed = fitted.transform(bookings)
+    if hasattr(transformed, "toarray"):
+        transformed = transformed.toarray()
+    if transformed.shape != X_processed.shape:
+        raise ValueError(f"{name} preprocessor shape does not match saved PCA inputs")
 
 # These models store labels for fitted bookings rather than predicting new ones here.
 print("Agglomerative bookings:", len(agglomerative.labels_))

@@ -222,3 +222,7 @@ __marimo__/
 # Local regression artifacts and detailed diagnostics
 outputs/artifacts/
 outputs/diagnostics/
+
+# Local fitted pipelines
+/artifacts/
+*.joblib

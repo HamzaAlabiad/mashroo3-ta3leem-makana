@@ -1,0 +1,4 @@
+Comparison,ARI,EvaluationBookings,Population
+KMeans vs Agglomerative,0.04690624460691527,4946,Matched sample excluding DBSCAN noise
+KMeans vs DBSCAN,0.14967330609123772,4946,Matched sample excluding DBSCAN noise
+Agglomerative vs DBSCAN,0.48746933547530463,4946,Matched sample excluding DBSCAN noise

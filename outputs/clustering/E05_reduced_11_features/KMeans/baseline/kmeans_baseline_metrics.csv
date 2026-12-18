@@ -1,0 +1,2 @@
+Algorithm,K,Bookings,Inertia,Silhouette,Davies_Bouldin,SilhouetteSampleSize,DaviesBouldinBookings,FitSeconds
+K-Means,2,78894,531583.7786074872,0.12769469899241762,2.434191657831,5000,78894,0.96

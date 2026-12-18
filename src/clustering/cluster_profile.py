@@ -18,7 +18,8 @@ from src.clustering.config import (
 )
 
 # Load the same bookings and features used during tuning
-X = load_clustering_data()["X"]
+X = load_clustering_data(include_adr=True)["X"]
+adr = X["ADR"].copy()
 
 X = X.drop(columns=REMOVED_FEATURES)
 X = X.drop(index=EXCLUDED_BOOKINGS)
@@ -53,6 +54,7 @@ if not X.index.equals(pd.Index(assignments["RowId"])):
 
 bookings = X.copy()
 bookings["Cluster"] = assignments["Cluster"].to_numpy()
+bookings["ADR"] = adr.loc[bookings.index]
 
 # Describe each cluster with its size, numeric means, and most frequent categories.
 # Cluster profiles
@@ -66,6 +68,7 @@ profile = pd.DataFrame({
 profile = profile.join(
     bookings.groupby("Cluster")[numeric_features].mean()
 )
+profile["ADR"] = bookings.groupby("Cluster")["ADR"].mean()
 
 for feature in categorical_features:
     # The mode gives a simple representative category for each cluster.

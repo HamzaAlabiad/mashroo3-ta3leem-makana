@@ -1,22 +1,22 @@
 import pandas as pd
 
 from src.preprocessing.datasets import load_clustering_data
-from src.preprocessing.features import CLUSTERING_NUMERIC_FEATURES
+from src.preprocessing.features import HISTORICAL_NUMERIC_FEATURES
 from src.preprocessing.policies import apply_category_replacements
 
 from src.clustering.config import (
-    REMOVED_FEATURES, EXCLUDED_BOOKINGS, PROJECT_ROOT
+    REMOVED_INPUTS, EXCLUDED_BOOKINGS, PROJECT_ROOT
 )
 
 
 # Use the same reduced features and excluded row as the agglomerative experiment.
 # Load data
-X = load_clustering_data()["X"]
+X = load_clustering_data(include_adr=True)["X"]
 
-X = X.drop(columns=REMOVED_FEATURES, index=EXCLUDED_BOOKINGS)
+X = X.drop(columns=REMOVED_INPUTS, index=EXCLUDED_BOOKINGS)
 X = apply_category_replacements(X)
 
-numeric = [f for f in X.columns if f in CLUSTERING_NUMERIC_FEATURES]
+numeric = [f for f in X.columns if f in HISTORICAL_NUMERIC_FEATURES]
 categorical = [f for f in X.columns if f not in numeric]
 
 
