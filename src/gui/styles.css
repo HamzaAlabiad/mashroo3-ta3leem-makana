@@ -1,0 +1,79 @@
+[data-testid="stMainBlockContainer"]{max-width:1530px;padding:2.3rem 3.3vw 4rem}
+[data-testid="stHeader"]{background:transparent;height:2rem}
+[data-testid="stToolbar"] [data-testid="stToolbarActions"],.stAppDeployButton,[data-testid="stAppDeployButton"]{display:none!important}
+[data-testid="stSidebar"]{min-width:270px!important;max-width:270px!important}
+[data-testid="stSidebarUserContent"]{padding:0 1.05rem 1rem}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:.26rem}
+[data-testid="stSidebar"] button{justify-content:flex-start;padding:.78rem .8rem;border-radius:6px;transition:background .2s ease}
+[data-testid="stSidebar"] button p{font-size:.95rem}
+[data-testid="stSidebar"] button:hover{background:#28564a;color:#fff}
+[data-testid="stSidebar"] button[kind="primary"]{background:#31594d;border-color:transparent;box-shadow:inset 3px 0 #dbbf80}
+.brand{font-size:1.65rem;font-weight:650;letter-spacing:-.6px;text-align:center;color:#fffdf4;border-bottom:1px solid #ffffff25;padding:0 0 1.8rem}
+.brand small,.menu,.eyebrow,.kicker{font-weight:600;font-size:.67rem;text-transform:uppercase;letter-spacing:2px}
+.brand small{display:block;color:#d8c090;margin-top:8px}
+.crest{margin:0 auto .8rem;border:1px solid #d9bc80;outline:1px solid #d9bc80;outline-offset:3px;width:43px;height:52px;border-radius:24px 24px 4px 4px;color:#ebd39e;line-height:54px;font-size:1.42rem;letter-spacing:-1px;padding-right:0}
+.menu{color:#b7c9c1;margin:1.8rem .85rem .55rem}
+.foot{margin-top:3rem;padding:1.2rem .8rem;border-top:1px solid #ffffff25;font-size:.78rem;line-height:1.8;color:#bdcdc5}
+.eyebrow,.kicker{color:#856328}
+h1,h2,h3{font-family:inherit!important;font-weight:650!important;letter-spacing:-.025em}
+h1{font-size:clamp(2rem,3vw,2.75rem)!important;padding:.1rem 0 .35rem!important}
+h3{font-size:1.46rem!important;padding:0!important}
+h2{font-size:1.8rem!important}
+[data-testid="stCaptionContainer"] p,.quiet{color:#606d67;font-size:.86rem;line-height:1.5}
+[data-testid="stSidebar"] button span[data-testid="stIconMaterial"]{color:#e2cc9c}
+[data-testid="stMain"] div[data-testid="stVerticalBlock"][data-border="true"],.panel,[data-testid="stMetric"]{background:#fffefa;border:1px solid #e4e2d9;border-radius:10px}
+[data-testid="stMain"] [class*="st-key-panel_"]{background:#fffefa;border:1px solid #e4e2d9;border-radius:10px;padding:1.15rem 1.3rem}
+[data-testid="stMain"] [class*="st-key-panel_"] > div{gap:.65rem}
+[data-testid="stMetric"]{padding:14px 17px}
+[data-testid="stMetricValue"]{font-family:"Source Sans",sans-serif!important;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+[data-baseweb="select"]>div,[data-baseweb="input"]{background:#fffefa;border:1px solid #d9dbd3;border-radius:6px}
+.panel{padding:1.05rem 1.2rem;transition:border-color .25s}
+.panel:hover{border-color:#b3bcae}
+.panel strong{display:block;font-family:"Source Sans",sans-serif;font-size:2rem;font-weight:650;line-height:1.35;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:7px 0}
+.statline,.lineitem{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.statline{font-size:.9rem;color:#4e5d56;font-weight:500}
+.statline i{width:9px;height:9px;border:1.5px solid currentColor;transform:rotate(45deg)}
+.delta{font-size:.79rem;color:#647069}
+.delta b{font-weight:600;color:#1f6753;margin-right:6px}
+.delta b.down{color:#a55634}
+.lineitem{font-size:.9rem;padding:.58rem 0;border-bottom:1px solid #eeece4}
+.lineitem:last-child{border-bottom:0}
+.track{height:9px;background:#eeeee6;border-radius:2px;overflow:hidden;margin:10px 0}
+.fill{height:100%;transform-origin:left;animation:expand .45s ease-out}
+.panel,.eyebrow,[data-testid="stPlotlyChart"]{animation:rise .35s ease-out}
+.js-plotly-plot .barlayer .point path{transform-box:fill-box;transform-origin:left;animation:expand .4s ease-out}
+.js-plotly-plot .scatterlayer .js-line{animation:reveal .5s ease-out}
+@keyframes expand{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+@media(max-width:760px){[data-testid="stMainBlockContainer"]{padding:3rem 1rem}[data-testid="stMain"] [class*="st-key-panel_"]{padding:.95rem}.panel{padding:.8rem 1rem}.panel strong{font-size:1.8rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {padding:0 1.1rem!important}
+[data-testid="stSidebar"] button p{white-space:nowrap;font-size:.92rem}
+[data-testid="stCaptionContainer"] p{color:#56665e!important}
+.lineitem {padding:.35rem 0}
+h1{font-size:2.15rem!important}
+[data-testid="stSidebar"][aria-expanded="false"]{min-width:0!important;width:0!important}
+@media(max-width:760px){[data-testid="stSidebar"][aria-expanded="true"]{width:270px!important}}
+
+[data-testid="stSidebar"] [data-testid="stToggle"]{border-top:1px solid #ffffff25;padding:.9rem .75rem 0;margin-top:1.2rem}
+.foot{border:none;margin-top:0;padding-top:.65rem}
+[data-testid="stSidebar"] [data-testid="stToggle"] p{color:#fffdf4}
+.sheet{max-height:365px;overflow:auto;border:1px solid #dddcd4;border-radius:8px;background:#fffefa}
+.sheet table{border-collapse:collapse;width:100%;font-size:.88rem;line-height:1.45}
+.sheet th,.sheet td{text-align:left;padding:11px 14px;border-bottom:1px solid #eae8e0;white-space:nowrap}
+.sheet th{background:#eeeee7;position:sticky;top:0;font-weight:600}
+.sheet tbody tr:hover{background:#84b69a1c}
+.sheet td:last-child{white-space:normal;min-width:95px}
+
+[data-testid="stMain"] [data-testid="stCaptionContainer"],[data-testid="stMain"] [data-testid="stCaptionContainer"] *{opacity:1!important}
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p{font-size:.92rem!important}
+[data-testid="stSidebar"] button[kind="primary"] p{color:#fff}
+
+.sheet td,.delta,.lineitem b,[data-testid="stNumberInput"] input,.js-plotly-plot text,.st-key-panel_estimate h3{font-family:"Source Sans",sans-serif!important;font-variant-numeric:tabular-nums}
+.st-key-panel_estimate h3{font-size:2rem!important;letter-spacing:-.04em}
+
+[data-testid="stExpandSidebarButton"] {background:#174c40!important;border-radius:5px}
+[data-testid="stExpandSidebarButton"] span {color:#fff!important}
+[data-testid="stHeader"]:not(:has([data-testid="stExpandSidebarButton"])) {pointer-events:none}
